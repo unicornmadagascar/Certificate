@@ -1,0 +1,37 @@
+{
+  "name": "certificat-residence-antehiroka",
+  "version": "1.0.0",
+  "description": "Application de gestion des certificats de résidence et registre des citoyens - Fokontany Antehiroka",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder"
+  },
+  "author": "Fokontany Antehiroka",
+  "license": "MIT",
+  "dependencies": {
+    "pg": "^8.11.3"
+  },
+  "devDependencies": {
+    "electron": "^28.0.0",
+    "electron-builder": "^24.9.0"
+  },
+  "build": {
+    "appId": "com.fokontany.antehiroka.certificat",
+    "productName": "Registre Certificat Residence Antehiroka",
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "logo.png"
+    }
+  }
+}

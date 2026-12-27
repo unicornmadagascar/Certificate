@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Tableau de Bord Statistique - Fokontany Ambohibao</title>
+    <style>
+        :root {
+            --glass-bg: rgba(255, 255, 255, 0.75);
+            --glass-border: rgba(255, 255, 255, 0.6);
+            --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
+            --primary: #2563eb;
+            --success: #16a34a;
+            --warning: #ca8a04;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #e0e7ff 0%, #f3e8ff 50%, #e2e8f0 100%);
+            background-attachment: fixed;
+            margin: 0;
+            padding: 25px;
+            color: var(--text-main);
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        /* Conteneur principal effet verre */
+        .container {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            box-shadow: var(--glass-shadow);
+            padding: 30px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        h2 {
+            margin-top: 0;
+            color: var(--text-main);
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            border-bottom: 2px solid rgba(226, 232, 240, 0.6);
+            padding-bottom: 12px;
+            margin-bottom: 20px;
+        }
+
+        /* Barre de filtres de période moderne */
+        .filter-header {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 25px;
+            background: rgba(255, 255, 255, 0.5);
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            align-items: center;
+        }
+
+        .filter-header strong {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .filter-header select {
+            padding: 9px 14px;
+            border: 1px solid rgba(203, 213, 225, 0.8);
+            border-radius: 8px;
+            font-size: 13px;
+            background: rgba(255, 255, 255, 0.8);
+            color: var(--text-main);
+            outline: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .filter-header select:focus {
+            border-color: var(--primary);
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+
+        /* Grille des cartes métriques */
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .metric-card {
+            background: rgba(255, 255, 255, 0.65);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            padding: 24px;
+            border-radius: 14px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+        }
+
+        .metric-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+        }
+
+        .metric-card.primary::before { background-color: var(--primary); }
+        .metric-card.success::before { background-color: var(--success); }
+        .metric-card.warning::before { background-color: var(--warning); }
+
+        .metric-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .metric-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .metric-icon {
+            font-size: 20px;
+        }
+
+        .metric-value {
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--text-main);
+            letter-spacing: -1px;
+        }
+
+        .metric-footer {
+            margin-top: 15px;
+            font-size: 12px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status-dot {
+            height: 8px;
+            width: 8px;
+            background-color: var(--success);
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0 0 8px var(--success);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>📊 Tableau de Bord Statistique</h2>
+
+        <!-- Barre de filtre temporel -->
+        <div class="filter-header">
+            <strong>Période d'analyse :</strong>
+            <select id="select-month">
+                <option value="1">Janvier</option>
+                <option value="2">Février</option>
+                <option value="3">Mars</option>
+                <option value="4">Avril</option>
+                <option value="5">Mai</option>
+                <option value="6">Juin</option>
+                <option value="7">Juillet</option>
+                <option value="8">Août</option>
+                <option value="9">Septembre</option>
+                <option value="10" selected>Octobre</option>
+                <option value="11">Novembre</option>
+                <option value="12">Décembre</option>
+            </select>
+            <select id="select-year">
+                <option value="2025">2025</option>
+                <option value="2026" selected>2026</option>
+                <option value="2027">2027</option>
+            </select>
+        </div>
+
+        <!-- Cartes statistiques -->
+        <div class="dashboard">
+            <div class="metric-card primary">
+                <div class="metric-header">
+                    <span class="metric-title">Registre Global</span>
+                    <span class="metric-icon">👥</span>
+                </div>
+                <div class="metric-value" id="stat-total">0</div>
+                <div class="metric-footer">Total cumulé des citoyens enregistrés</div>
+            </div>
+
+            <div class="metric-card success">
+                <div class="metric-header">
+                    <span class="metric-title" id="label-periode">Inscriptions du mois</span>
+                    <span class="metric-icon">📊</span>
+                </div>
+                <div class="metric-value" id="stat-periode">0</div>
+                <div class="metric-footer">Certificats délivrés sur la période</div>
+            </div>
+
+            <div class="metric-card warning">
+                <div class="metric-header">
+                    <span class="metric-title">Dernière Activité</span>
+                    <span class="metric-icon">⚡</span>
+                </div>
+                <div class="metric-value" id="stat-dernier" style="font-size: 18px; margin-top: 10px;">-</div>
+                <div class="metric-footer">
+                    <span class="status-dot"></span> Système opérationnel
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const monthSelect = document.getElementById('select-month');
+        const yearSelect = document.getElementById('select-year');
+
+        // Initialiser par défaut sur le mois et l'année actuels
+        const now = new Date();
+        monthSelect.value = now.getMonth() + 1;
+        yearSelect.value = now.getFullYear();
+
+        async function updateStats() {
+            const month = monthSelect.value;
+            const year = yearSelect.value;
+
+            const res = await window.electronAPI.getStats(month, year);
+            if (res.success) {
+                document.getElementById('stat-total').textContent = res.stats.totalCitoyens;
+                document.getElementById('stat-periode').textContent = res.stats.periodeCitoyens;
+                document.getElementById('stat-dernier').textContent = res.stats.dernierEnregistrement;
+                
+                const monthName = monthSelect.options[monthSelect.selectedIndex].text;
+                document.getElementById('label-periode').textContent = `Inscriptions (${monthName} ${year})`;
+            }
+        }
+
+        monthSelect.addEventListener('change', updateStats);
+        yearSelect.addEventListener('change', updateStats);
+
+        window.electronAPI.onRefresh(() => updateStats());
+
+        updateStats();
+    </script>
+</body>
+</html>

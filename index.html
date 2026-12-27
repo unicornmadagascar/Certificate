@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Saisie & Certificat de Résidence - Fokontany Ambohibao</title>
+    <style>
+        :root {
+            --glass-bg: rgba(255, 255, 255, 0.75);
+            --glass-border: rgba(255, 255, 255, 0.6);
+            --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --success: #16a34a;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #e0e7ff 0%, #f3e8ff 50%, #e2e8f0 100%);
+            background-attachment: fixed;
+            margin: 0;
+            padding: 25px;
+            color: var(--text-main);
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        /* Barre de navigation supérieure (Effet verre) */
+        .top-nav {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 25px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 15px 20px;
+            border-radius: 14px;
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--glass-shadow);
+        }
+
+        .top-nav button {
+            background: rgba(30, 41, 59, 0.85);
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .top-nav button:hover {
+            background: rgba(15, 23, 42, 1);
+            transform: translateY(-1px);
+        }
+
+        /* Conteneur principal en grille */
+        .main-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            max-width: 1500px;
+            margin: 0 auto;
+        }
+
+        /* Panneaux effet Glasmorphisme */
+        .panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            box-shadow: var(--glass-shadow);
+            padding: 30px;
+        }
+
+        h2 {
+            margin-top: 0;
+            color: var(--text-main);
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            border-bottom: 2px solid rgba(226, 232, 240, 0.6);
+            padding-bottom: 12px;
+            margin-bottom: 20px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px 14px;
+            box-sizing: border-box;
+            border: 1px solid rgba(203, 213, 225, 0.8);
+            border-radius: 8px;
+            font-size: 13px;
+            background: rgba(255, 255, 255, 0.8);
+            color: var(--text-main);
+            transition: all 0.2s ease;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+
+        button#save-print-btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px;
+            font-size: 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: 600;
+            margin-top: 15px;
+            box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3);
+            transition: all 0.2s ease;
+        }
+
+        button#save-print-btn:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);
+        }
+
+        /* Aperçu A4 du Certificat */
+        .certificate {
+            border: 2px solid #333;
+            padding: 25px;
+            background: #ffffff;
+            text-align: center;
+            font-size: 12px;
+            line-height: 1.6;
+            margin-top: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border-radius: 6px;
+        }
+
+        .line {
+            border-bottom: 1px dotted #000;
+            display: inline-block;
+            min-height: 16px;
+            font-weight: bold;
+            padding: 0 4px;
+        }
+
+        @media print {
+            body * { visibility: hidden; }
+            .preview-container, .preview-container * { visibility: visible; }
+            .preview-container {
+                position: absolute; left: 0; top: 0; width: 100%;
+                background: white !important; border: none !important; box-shadow: none !important;
+            }
+            .top-nav { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Barre de navigation vers les autres fenêtres -->
+    <div class="top-nav">
+        <button id="btn-open-registry">📂 Ouvrir le Registre des Citoyens</button>
+        <button id="btn-open-stats">📊 Ouvrir le Tableau de Bord Statistique</button>
+    </div>
+
+    <div class="main-container">
+        <!-- Formulaire de Saisie -->
+        <div class="panel">
+            <h2>📝 Saisie du Citoyen</h2>
+            
+            <div class="form-row">
+                <div class="form-group"><label>CR N° (N° Certificat) :</label><input type="text" id="input-crnum" placeholder="Ex: 103000216"></div>
+                <div class="form-group"><label>Nom et Prénom :</label><input type="text" id="input-nom" placeholder="Ex: RAZAFINDRANAINA Harifidy"></div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Sexe :</label>
+                    <select id="input-sexe">
+                        <option value="M">Masculin (M)</option>
+                        <option value="F">Féminin (F)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Situation Matrimoniale :</label>
+                    <select id="input-matrimoniale">
+                        <option value="Célibataire">Célibataire</option>
+                        <option value="Marié(e)">Marié(e)</option>
+                        <option value="Divorcé(e)">Divorcé(e)</option>
+                        <option value="Veuf/Veuve">Veuf / Veuve</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group"><label>Âge :</label><input type="number" id="input-age" placeholder="Ex: 38"></div>
+                <div class="form-group"><label>Date de naissance :</label><input type="text" id="input-datenais" placeholder="Ex: 17 Mai 1986"></div>
+            </div>
+
+            <div class="form-group"><label>Lieu de naissance :</label><input type="text" id="input-lieunais" placeholder="Ex: Ambolokandrano"></div>
+            <div class="form-group"><label>Nom du Père :</label><input type="text" id="input-pere" placeholder="Ex: Razafindranaina Jean de Dieu"></div>
+            <div class="form-group"><label>Nom de la Mère :</label><input type="text" id="input-mere" placeholder="Ex: Ranaivo Monique"></div>
+            
+            <div class="form-row">
+                <div class="form-group"><label>CIN N° :</label><input type="text" id="input-cin" placeholder="Ex: 103071010547"></div>
+                <div class="form-group"><label>Délivré le / à :</label><input type="text" id="input-cincal" placeholder="Ex: 28/02/2006 à Ambohidratrimo"></div>
+            </div>
+
+            <div class="form-group"><label>Adresse Résidentielle :</label><input type="text" id="input-residence" placeholder="Ex: Ambohibao Lot III A"></div>
+
+            <button id="save-print-btn">Enregistrer & Imprimer PDF</button>
+        </div>
+
+        <!-- Aperçu du Certificat -->
+        <div class="panel preview-container">
+            <h2>📄 Aperçu du Certificat</h2>
+            <div class="certificate">
+                <div style="font-weight: bold; display: flex; justify-content: space-between;">
+                    <span>FOKONTANY AMBOHIBAO</span>
+                    <span>CR N°: <span id="view-crnum">...</span></span>
+                </div>
+                <div style="font-weight: bold; margin-top: 5px;">REPOBLIKAN'I MADAGASIKARA</div>
+                <div style="font-size: 10px; margin-bottom: 10px;">FITIAVANA - TANINDRAZANA - FANDROSOANA</div>
+                <div style="font-size: 10px; text-align: left;">
+                    FARITRA ANALAMANGA | DISTRIKA AMBOHIDRATRIMO<br>KAOMININA ANTEHIROKA
+                </div>
+                <div style="font-size: 16px; font-weight: bold; text-decoration: underline; margin: 15px 0;">FANAMARINAM-PONENANA</div>
+                
+                <div style="text-align: left;">
+                    <p>ATOA, RFOA : <span class="line" id="view-nom" style="width: 70%;">...</span> (<span id="view-sexe">M</span>) - <span id="view-matrimoniale">Célibataire</span></p>
+                    <p>TERAKA TAMIN'NY : <span class="line" id="view-datenais" style="width: 30%;">...</span> (Âge: <span id="view-age">...</span> ans) TAO : <span class="line" id="view-lieunais" style="width: 30%;">...</span></p>
+                    <p>ZANAKI' : <span class="line" id="view-pere" style="width: 75%;">...</span></p>
+                    <p>SY : <span class="line" id="view-mere" style="width: 80%;">...</span></p>
+                    <p>KARATRA CIN N° : <span class="line" id="view-cin" style="width: 25%;">...</span> NATAO NY : <span class="line" id="view-cincal" style="width: 40%;">...</span></p>
+                    <p>RESIDE ACTUELLEMENT A : <span class="line" id="view-residence" style="width: 55%;">...</span></p>
+                </div>
+                <div style="margin-top: 30px; display: flex; justify-content: space-between; font-size: 10px;">
+                    <div>Duplicata du : ........................</div>
+                    <div>Fait à Ambohibao, le <span id="current-date"></span><br><strong>NY SEFO FOKONTANY</strong></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('btn-open-registry').addEventListener('click', () => window.electronAPI.openRegistry());
+        document.getElementById('btn-open-stats').addEventListener('click', () => window.electronAPI.openStats());
+
+        document.getElementById('current-date').textContent = new Date().toLocaleDateString('fr-FR');
+
+        // Liaison temps réel Formulaire <-> Aperçu
+        const bindings = [
+            { input: 'input-crnum', view: 'view-crnum' },
+            { input: 'input-nom', view: 'view-nom' },
+            { input: 'input-sexe', view: 'view-sexe' },
+            { input: 'input-matrimoniale', view: 'view-matrimoniale' },
+            { input: 'input-age', view: 'view-age' },
+            { input: 'input-datenais', view: 'view-datenais' },
+            { input: 'input-lieunais', view: 'view-lieunais' },
+            { input: 'input-pere', view: 'view-pere' },
+            { input: 'input-mere', view: 'view-mere' },
+            { input: 'input-cin', view: 'view-cin' },
+            { input: 'input-cincal', view: 'view-cincal' },
+            { input: 'input-residence', view: 'view-residence' }
+        ];
+
+        bindings.forEach(b => {
+            const el = document.getElementById(b.input);
+            el.addEventListener('input', (e) => {
+                document.getElementById(b.view).textContent = e.target.value || '...';
+            });
+            el.addEventListener('change', (e) => {
+                document.getElementById(b.view).textContent = e.target.value || '...';
+            });
+        });
+
+        // Enregistrement et Impression PDF
+        document.getElementById('save-print-btn').addEventListener('click', async () => {
+            const citoyenData = {
+                crnum: document.getElementById('input-crnum').value,
+                nom: document.getElementById('input-nom').value,
+                sexe: document.getElementById('input-sexe').value,
+                matrimoniale: document.getElementById('input-matrimoniale').value,
+                age: document.getElementById('input-age').value,
+                datenais: document.getElementById('input-datenais').value,
+                lieunais: document.getElementById('input-lieunais').value,
+                pere: document.getElementById('input-pere').value,
+                mere: document.getElementById('input-mere').value,
+                cin: document.getElementById('input-cin').value,
+                cincal: document.getElementById('input-cincal').value,
+                residence: document.getElementById('input-residence').value
+            };
+
+            if (!citoyenData.nom) {
+                alert("Veuillez saisir au moins le nom du citoyen.");
+                return;
+            }
+
+            const res = await window.electronAPI.saveCitoyen(citoyenData);
+            if (res.success) {
+                window.electronAPI.printPDF();
+            } else {
+                alert("Erreur lors de l'enregistrement en base de données : " + res.error);
+            }
+        });
+    </script>
+</body>
+</html>
