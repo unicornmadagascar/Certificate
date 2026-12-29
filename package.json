@@ -2,13 +2,25 @@
   "name": "certificat-residence-antehiroka",
   "version": "1.0.0",
   "description": "Application de gestion des certificats de résidence et registre des citoyens - Fokontany Antehiroka",
+  "keywords": [
+    "Certificate"
+  ],
+  "homepage": "https://github.com/unicornmadagascar/Certificate#readme",
+  "bugs": {
+    "url": "https://github.com/unicornmadagascar/Certificate/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/unicornmadagascar/Certificate.git"
+  },
+  "license": "MIT",
+  "author": "Fokontany Antehiroka",
+  "type": "commonjs",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
     "build": "electron-builder"
   },
-  "author": "Fokontany Antehiroka",
-  "license": "MIT",
   "dependencies": {
     "pg": "^8.11.3"
   },

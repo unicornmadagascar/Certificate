@@ -1,23 +1,32 @@
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
     <meta charset="UTF-8">
-    <title>Saisie & Certificat de Résidence - Fokontany Ambohibao</title>
+    <title>Saisie &amp; Certificat de Résidence - Fokontany Ambohibao</title>
     <style>
         :root {
-            --glass-bg: rgba(255, 255, 255, 0.75);
-            --glass-border: rgba(255, 255, 255, 0.6);
-            --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
+            --glass-bg: rgba(255, 255, 255, 0.78);
+            --glass-border: rgba(255, 255, 255, 0.7);
+            --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.12);
             --primary: #2563eb;
             --primary-hover: #1d4ed8;
-            --success: #16a34a;
-            --text-main: #1e293b;
-            --text-muted: #64748b;
+            --success: #15803d;
+            --danger: #dc2626;
+            --cert-ink: #0f172a;
+            --cert-sub: #334155;
+            --cert-blue: #1d4ed8;
+            --cert-blue-dark: #1e3a8a;
+            --text-main: #0f172a;
+            --text-muted: #475569;
         }
 
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #e0e7ff 0%, #f3e8ff 50%, #e2e8f0 100%);
+            background:
+                radial-gradient(circle at 15% 15%, rgba(37, 99, 235, 0.14), transparent 42%),
+                radial-gradient(circle at 85% 20%, rgba(21, 128, 61, 0.14), transparent 42%),
+                linear-gradient(135deg, #e0e7ff 0%, #f3e8ff 50%, #e2e8f0 100%);
             background-attachment: fixed;
             margin: 0;
             padding: 25px;
@@ -26,34 +35,145 @@
             box-sizing: border-box;
         }
 
-        /* Barre de navigation supérieure (Effet verre) */
-        .top-nav {
+        /* En-tête institutionnel supérieur */
+        .top-header {
+            position: relative;
             display: flex;
-            gap: 12px;
-            margin-bottom: 25px;
+            align-items: center;
+            gap: 20px;
+            max-width: 1500px;
+            margin: 0 auto 14px;
             background: var(--glass-bg);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            padding: 15px 20px;
-            border-radius: 14px;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            padding: 16px 26px;
+            border-radius: 18px;
             border: 1px solid var(--glass-border);
             box-shadow: var(--glass-shadow);
+            overflow: hidden;
         }
 
-        .top-nav button {
+        .top-header::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #15803d, #2563eb, #16a34a);
+        }
+
+        .brand-logo-wrap {
+            position: relative;
+            width: 72px;
+            height: 72px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.85);
+            border-radius: 16px;
+            border: 1px solid rgba(21, 128, 61, 0.22);
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+            overflow: hidden;
+        }
+
+        .brand-logo-wrap img {
+            width: 58px;
+            height: auto;
+            object-fit: contain;
+            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.12));
+        }
+
+        .brand-logo-wrap--republic {
+            width: 112px;
+            padding: 6px;
+            box-sizing: border-box;
+        }
+
+        .brand-logo-wrap--republic img {
+            width: 100%;
+            height: 100%;
+            max-width: none;
+            object-fit: contain;
+            transform: scale(1.22);
+            filter: none;
+        }
+
+        .brand-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            flex: 1;
+        }
+
+        .brand-kicker {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.4px;
+            color: var(--primary);
+        }
+
+        .brand-motto {
+            font-size: 20px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--success);
+            margin: 0;
+        }
+
+        .brand-subtitle {
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin: 0;
+        }
+
+        .brand-right-wrap {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-shrink: 0;
+        }
+
+        .brand-right {
+            text-align: right;
+            font-size: 11.5px;
+            color: var(--text-muted);
+            font-weight: 600;
+            line-height: 1.5;
+        }
+
+        .brand-right strong {
+            color: var(--text-main);
+            font-size: 12px;
+            letter-spacing: 0.6px;
+        }
+
+        /* Barre secondaire d'accès rapide aux modules */
+        .sub-actions {
+            display: flex;
+            gap: 10px;
+            max-width: 1500px;
+            margin: 0 auto 22px;
+        }
+
+        .sub-actions button {
             background: rgba(30, 41, 59, 0.85);
             color: white;
             border: none;
-            padding: 10px 18px;
-            border-radius: 8px;
+            padding: 9px 16px;
+            border-radius: 9px;
             cursor: pointer;
             font-weight: 600;
-            font-size: 13px;
+            font-size: 12.5px;
             transition: all 0.2s ease;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
         }
 
-        .top-nav button:hover {
+        .sub-actions button:hover {
             background: rgba(15, 23, 42, 1);
             transform: translateY(-1px);
         }
@@ -107,7 +227,8 @@
             color: var(--text-muted);
         }
 
-        .form-group input, .form-group select {
+        .form-group input,
+        .form-group select {
             width: 100%;
             padding: 10px 14px;
             box-sizing: border-box;
@@ -119,82 +240,287 @@
             transition: all 0.2s ease;
         }
 
-        .form-group input:focus, .form-group select:focus {
+        .form-group input:focus,
+        .form-group select:focus {
             outline: none;
             border-color: var(--primary);
             background: #ffffff;
             box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
         }
 
-        button#save-print-btn {
-            background-color: var(--primary);
-            color: white;
+        .action-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        .action-buttons button {
             border: none;
-            padding: 12px;
-            font-size: 14px;
+            padding: 12px 16px;
+            font-size: 13.5px;
             border-radius: 8px;
             cursor: pointer;
-            width: 100%;
             font-weight: 600;
-            margin-top: 15px;
-            box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3);
+            color: #ffffff;
             transition: all 0.2s ease;
         }
 
-        button#save-print-btn:hover {
+        button#save-btn {
+            background-color: var(--primary);
+            box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3);
+        }
+
+        button#save-btn:hover:not(:disabled) {
             background-color: var(--primary-hover);
             transform: translateY(-1px);
             box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);
         }
 
+        button#print-btn {
+            background-color: var(--success);
+            box-shadow: 0 4px 15px rgba(21, 128, 61, 0.28);
+        }
+
+        button#print-btn:hover:not(:disabled) {
+            background-color: #166534;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(21, 128, 61, 0.38);
+        }
+
+        .action-buttons button:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+        .save-feedback {
+            margin-top: 10px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--success);
+            min-height: 18px;
+        }
+
         /* Aperçu A4 du Certificat */
         .certificate {
-            border: 2px solid #333;
-            padding: 25px;
+            border: 2px solid var(--cert-ink);
+            padding: 24px 26px;
             background: #ffffff;
             text-align: center;
-            font-size: 12px;
-            line-height: 1.6;
+            font-size: 11.5px;
+            line-height: 1.45;
             margin-top: 15px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
             border-radius: 6px;
+            color: var(--cert-ink);
+        }
+
+        .cert-banner {
+            display: grid;
+            grid-template-columns: 86px 1fr 86px;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .cert-side-col {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .cert-qr-img {
+            width: 66px;
+            height: 66px;
+            object-fit: contain;
+            border: 1px solid #cbd5e1;
+            padding: 2px;
+            background: #ffffff;
+        }
+
+        .cert-logo-img {
+            width: 66px;
+            height: 66px;
+            object-fit: contain;
+        }
+
+        .cert-center-col {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 2px;
+        }
+
+        .cert-republic-emblem {
+            width: 96px;
+            height: 66px;
+            object-fit: contain;
+            filter: none;
+            margin-bottom: 3px;
+        }
+
+        .cert-rep-title {
+            font-size: 14px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--cert-ink);
+        }
+
+        .cert-rep-motto {
+            font-size: 9.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: var(--cert-sub);
+        }
+
+        .cert-meta-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            font-size: 10px;
+            text-align: left;
+            margin-bottom: 10px;
+        }
+
+        .cert-mg-bold {
+            font-weight: 800;
+            text-transform: uppercase;
+            color: var(--cert-ink);
+        }
+
+        .cert-fr-sub {
+            display: block;
+            font-size: 9.5px;
+            font-weight: 400;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            color: var(--cert-sub);
+            margin-top: 1px;
+        }
+
+        .cert-title-wrap {
+            margin: 12px 0 14px;
+        }
+
+        .cert-title-mg {
+            font-size: 15.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            text-decoration: underline;
+            color: var(--cert-ink);
+        }
+
+        .cert-title-fr {
+            font-size: 10.5px;
+            font-weight: 400;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--cert-sub);
+            margin-top: 2px;
+        }
+
+        .cert-body {
+            text-align: left;
+        }
+
+        .cert-field-row {
+            margin-bottom: 10px;
+        }
+
+        .cert-val {
+            color: var(--cert-blue);
+            font-weight: 700;
         }
 
         .line {
-            border-bottom: 1px dotted #000;
+            border-bottom: 1px dotted var(--cert-blue);
             display: inline-block;
             min-height: 16px;
-            font-weight: bold;
+            font-weight: 700;
             padding: 0 4px;
+            color: var(--cert-blue-dark);
+        }
+
+        .cert-footer {
+            margin-top: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            font-size: 10px;
+            text-align: left;
         }
 
         @media print {
-            body * { visibility: hidden; }
-            .preview-container, .preview-container * { visibility: visible; }
-            .preview-container {
-                position: absolute; left: 0; top: 0; width: 100%;
-                background: white !important; border: none !important; box-shadow: none !important;
+            body * {
+                visibility: hidden;
             }
-            .top-nav { display: none !important; }
+
+            .preview-container,
+            .preview-container * {
+                visibility: visible;
+            }
+
+            .preview-container {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                background: white !important;
+                border: none !important;
+                box-shadow: none !important;
+            }
+
+            .top-header,
+            .sub-actions {
+                display: none !important;
+            }
         }
     </style>
 </head>
+
 <body>
 
-    <!-- Barre de navigation vers les autres fenêtres -->
-    <div class="top-nav">
-        <button id="btn-open-registry">📂 Ouvrir le Registre des Citoyens</button>
-        <button id="btn-open-stats">📊 Ouvrir le Tableau de Bord Statistique</button>
-    </div>
+    <!-- En-tête institutionnel avec blason, thème et devise -->
+    <header class="top-header">
+        <div class="brand-logo-wrap">
+            <img src="logo.png" alt="Blason Antehirokà">
+        </div>
+        <div class="brand-meta">
+            <span class="brand-kicker">Kaominina Antehiroka • Fokontany Ambohibao</span>
+            <h1 class="brand-motto">Antehirokà Tsy Maintsy Mamiratra</h1>
+            <p class="brand-subtitle">Registre des Citoyens &amp; Délivrance des Certificats de Résidence</p>
+        </div>
+        <div class="brand-right-wrap">
+            <div class="brand-right">
+                <strong>REPOBLIKAN'I MADAGASIKARA</strong><br>
+                Fitiavana - Tanindrazana - Fandrosoana
+            </div>
+            <div class="brand-logo-wrap brand-logo-wrap--republic">
+                <img src="RebolikaMadagasikara.png" alt="Emblème de la République de Madagascar">
+            </div>
+        </div>
+    </header>
+
+    <!-- Accès aux fenêtres secondaires -->
+    <nav class="sub-actions">
+        <button id="btn-open-registry" type="button">📂 Ouvrir le Registre des Citoyens</button>
+        <button id="btn-open-stats" type="button">📊 Ouvrir le Tableau de Bord Statistique</button>
+    </nav>
 
     <div class="main-container">
         <!-- Formulaire de Saisie -->
         <div class="panel">
             <h2>📝 Saisie du Citoyen</h2>
-            
+
             <div class="form-row">
-                <div class="form-group"><label>CR N° (N° Certificat) :</label><input type="text" id="input-crnum" placeholder="Ex: 103000216"></div>
-                <div class="form-group"><label>Nom et Prénom :</label><input type="text" id="input-nom" placeholder="Ex: RAZAFINDRANAINA Harifidy"></div>
+                <div class="form-group"><label>CR N° (N° Certificat) :</label><input type="text" id="input-crnum"
+                        placeholder="Ex: 103000218"></div>
+                <div class="form-group"><label>Nom et Prénom :</label><input type="text" id="input-nom"
+                        placeholder="Ex: ANDRIAMANANTSOA Toky"></div>
             </div>
 
             <div class="form-row">
@@ -217,116 +543,254 @@
             </div>
 
             <div class="form-row">
-                <div class="form-group"><label>Âge :</label><input type="number" id="input-age" placeholder="Ex: 38"></div>
-                <div class="form-group"><label>Date de naissance :</label><input type="text" id="input-datenais" placeholder="Ex: 17 Mai 1986"></div>
+                <div class="form-group"><label>Âge :</label><input type="number" id="input-age" placeholder="Ex: 38">
+                </div>
+                <div class="form-group"><label>Date de naissance :</label><input type="text" id="input-datenais"
+                        placeholder="Ex: 22 Aout 2001"></div>
             </div>
 
-            <div class="form-group"><label>Lieu de naissance :</label><input type="text" id="input-lieunais" placeholder="Ex: Ambolokandrano"></div>
-            <div class="form-group"><label>Nom du Père :</label><input type="text" id="input-pere" placeholder="Ex: Razafindranaina Jean de Dieu"></div>
-            <div class="form-group"><label>Nom de la Mère :</label><input type="text" id="input-mere" placeholder="Ex: Ranaivo Monique"></div>
-            
+            <div class="form-group"><label>Lieu de naissance :</label><input type="text" id="input-lieunais"
+                    placeholder="Ex: Ambohidratrimo"></div>
+            <div class="form-group"><label>Nom du Père :</label><input type="text" id="input-pere"
+                    placeholder="Ex: Andriamanantsoa Herizo"></div>
+            <div class="form-group"><label>Nom de la Mère :</label><input type="text" id="input-mere"
+                    placeholder="Ex: Ravaoarisoa Lala"></div>
+
             <div class="form-row">
-                <div class="form-group"><label>CIN N° :</label><input type="text" id="input-cin" placeholder="Ex: 103071010547"></div>
-                <div class="form-group"><label>Délivré le / à :</label><input type="text" id="input-cincal" placeholder="Ex: 28/02/2006 à Ambohidratrimo"></div>
+                <div class="form-group"><label>CIN N° :</label><input type="text" id="input-cin"
+                        placeholder="Ex: 103098765432"></div>
+                <div class="form-group"><label>Délivré le / à :</label><input type="text" id="input-cincal"
+                        placeholder="Ex: 10/11/2020 à Ambohidratrimo"></div>
             </div>
 
-            <div class="form-group"><label>Adresse Résidentielle :</label><input type="text" id="input-residence" placeholder="Ex: Ambohibao Lot III A"></div>
+            <div class="form-group"><label>Adresse Résidentielle :</label><input type="text" id="input-residence"
+                    placeholder="Ex: Ambohibao Ankazotokana"></div>
 
-            <button id="save-print-btn">Enregistrer & Imprimer PDF</button>
+            <div class="action-buttons">
+                <button id="save-btn" type="button">💾 Enregistrer</button>
+                <button id="print-btn" type="button">🖨️ Imprimer PDF</button>
+            </div>
+            <div id="save-feedback" class="save-feedback" aria-live="polite"></div>
         </div>
 
         <!-- Aperçu du Certificat -->
         <div class="panel preview-container">
             <h2>📄 Aperçu du Certificat</h2>
             <div class="certificate">
-                <div style="font-weight: bold; display: flex; justify-content: space-between;">
-                    <span>FOKONTANY AMBOHIBAO</span>
-                    <span>CR N°: <span id="view-crnum">...</span></span>
+                <div class="cert-banner">
+                    <div class="cert-side-col">
+                        <img src="qrAmbohibao.png" alt="QR Code Fokontany Ambohibao" class="cert-qr-img">
+                    </div>
+                    <div class="cert-center-col">
+                        <img src="RebolikaMadagasikara.png" alt="Emblème de la République de Madagascar"
+                            class="cert-republic-emblem">
+                        <div class="cert-rep-title">REPOBLIKAN'I MADAGASIKARA</div>
+                        <div class="cert-rep-motto">FITIAVANA - TANINDRAZANA - FANDROSOANA</div>
+                    </div>
+                    <div class="cert-side-col">
+                        <img src="logo.png" alt="Blason Antehirokà" class="cert-logo-img">
+                    </div>
                 </div>
-                <div style="font-weight: bold; margin-top: 5px;">REPOBLIKAN'I MADAGASIKARA</div>
-                <div style="font-size: 10px; margin-bottom: 10px;">FITIAVANA - TANINDRAZANA - FANDROSOANA</div>
-                <div style="font-size: 10px; text-align: left;">
-                    FARITRA ANALAMANGA | DISTRIKA AMBOHIDRATRIMO<br>KAOMININA ANTEHIROKA
+
+                <div class="cert-meta-row">
+                    <div>
+                        <span class="cert-mg-bold">FARITRA ANALAMANGA | DISTRIKA AMBOHIDRATRIMO</span>
+                        <span class="cert-fr-sub">REGION ANALAMANGA • DISTRICT AMBOHIDRATRIMO</span>
+                        <span class="cert-mg-bold" style="margin-top: 4px; display: inline-block;">KAOMININA ANTEHIROKA • FOKONTANY AMBOHIBAO</span>
+                        <span class="cert-fr-sub">COMMUNE ANTEHIROKA • FOKONTANY AMBOHIBAO</span>
+                    </div>
+                    <div style="text-align: right;">
+                        <span class="cert-mg-bold">CR N° : <span class="cert-val" id="view-crnum">...</span></span>
+                        <span class="cert-fr-sub">N° CERTIFICAT</span>
+                    </div>
                 </div>
-                <div style="font-size: 16px; font-weight: bold; text-decoration: underline; margin: 15px 0;">FANAMARINAM-PONENANA</div>
-                
-                <div style="text-align: left;">
-                    <p>ATOA, RFOA : <span class="line" id="view-nom" style="width: 70%;">...</span> (<span id="view-sexe">M</span>) - <span id="view-matrimoniale">Célibataire</span></p>
-                    <p>TERAKA TAMIN'NY : <span class="line" id="view-datenais" style="width: 30%;">...</span> (Âge: <span id="view-age">...</span> ans) TAO : <span class="line" id="view-lieunais" style="width: 30%;">...</span></p>
-                    <p>ZANAKI' : <span class="line" id="view-pere" style="width: 75%;">...</span></p>
-                    <p>SY : <span class="line" id="view-mere" style="width: 80%;">...</span></p>
-                    <p>KARATRA CIN N° : <span class="line" id="view-cin" style="width: 25%;">...</span> NATAO NY : <span class="line" id="view-cincal" style="width: 40%;">...</span></p>
-                    <p>RESIDE ACTUELLEMENT A : <span class="line" id="view-residence" style="width: 55%;">...</span></p>
+
+                <div class="cert-title-wrap">
+                    <div class="cert-title-mg">FANAMARINAM-PONENANA</div>
+                    <div class="cert-title-fr">CERTIFICAT DE RESIDENCE</div>
                 </div>
-                <div style="margin-top: 30px; display: flex; justify-content: space-between; font-size: 10px;">
-                    <div>Duplicata du : ........................</div>
-                    <div>Fait à Ambohibao, le <span id="current-date"></span><br><strong>NY SEFO FOKONTANY</strong></div>
+
+                <div class="cert-body">
+                    <div class="cert-field-row">
+                        <span class="cert-mg-bold">NY SEFO FOKONTANY DIA MANAMARINA FA :</span>
+                        <span class="cert-fr-sub">LE CHEF FOKONTANY CERTIFIE QUE :</span>
+                    </div>
+
+                    <div class="cert-field-row">
+                        <span class="cert-mg-bold">ATOA, RTOA :</span>
+                        <span class="line" id="view-nom" style="width: 52%;">...</span>
+                        (<span class="cert-val" id="view-sexe">M</span>) -
+                        <span class="cert-val" id="view-matrimoniale">Célibataire</span>
+                        <span class="cert-fr-sub">MR, MME, MLLE / NOM ET PRENOMS</span>
+                    </div>
+
+                    <div class="cert-field-row">
+                        <span class="cert-mg-bold">TERAKA TAMIN'NY :</span>
+                        <span class="line" id="view-datenais" style="width: 22%;">...</span>
+                        (<span class="cert-mg-bold">ÂGE :</span> <span class="cert-val" id="view-age">...</span> ANS)
+                        <span class="cert-mg-bold">TAO :</span>
+                        <span class="line" id="view-lieunais" style="width: 24%;">...</span>
+                        <span class="cert-fr-sub">NE(E) LE / LIEU DE NAISSANCE</span>
+                    </div>
+
+                    <div class="cert-field-row">
+                        <span class="cert-mg-bold">ZANAKI' :</span>
+                        <span class="line" id="view-pere" style="width: 74%;">...</span>
+                        <span class="cert-fr-sub">FILS / FILLE DE (PERE)</span>
+                    </div>
+
+                    <div class="cert-field-row">
+                        <span class="cert-mg-bold">SY :</span>
+                        <span class="line" id="view-mere" style="width: 79%;">...</span>
+                        <span class="cert-fr-sub">ET DE (MERE)</span>
+                    </div>
+
+                    <div class="cert-field-row">
+                        <span class="cert-mg-bold">KARATRA CIN N° :</span>
+                        <span class="line" id="view-cin" style="width: 24%;">...</span>
+                        <span class="cert-mg-bold">NATAO NY :</span>
+                        <span class="line" id="view-cincal" style="width: 34%;">...</span>
+                        <span class="cert-fr-sub">CARTE NATIONALE D'IDENTITE • DELIVREE LE / A</span>
+                    </div>
+
+                    <div class="cert-field-row">
+                        <span class="cert-mg-bold">RESIDE ACTUELLEMENT A :</span>
+                        <span class="line" id="view-residence" style="width: 56%;">...</span>
+                        <span class="cert-fr-sub">ADRESSE RESIDENTIELLE</span>
+                    </div>
+                </div>
+
+                <div class="cert-footer">
+                    <div>
+                        <span class="cert-mg-bold">DUPLICATA DU : ........................</span>
+                        <span class="cert-fr-sub">DUPLICATA EN DATE DU</span>
+                    </div>
+                    <div style="text-align: right;">
+                        <span class="cert-mg-bold">FAIT A AMBOHIBAO, LE <span class="cert-val" id="current-date"></span></span>
+                        <span class="cert-fr-sub">FAIT A AMBOHIBAO</span>
+                        <div class="cert-mg-bold" style="margin-top: 10px;">NY SEFO FOKONTANY</div>
+                        <span class="cert-fr-sub">LE CHEF FOKONTANY</span>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 
     <script>
-        document.getElementById('btn-open-registry').addEventListener('click', () => window.electronAPI.openRegistry());
-        document.getElementById('btn-open-stats').addEventListener('click', () => window.electronAPI.openStats());
+        document.getElementById('btn-open-registry').addEventListener('click', () => {
+            if (window.electronAPI?.openRegistry) {
+                window.electronAPI.openRegistry();
+            } else {
+                console.error('electronAPI.openRegistry indisponible', window.electronAPI);
+            }
+        });
+
+        document.getElementById('btn-open-stats').addEventListener('click', () => {
+            if (window.electronAPI?.openStats) {
+                window.electronAPI.openStats();
+            } else {
+                console.error('electronAPI.openStats indisponible', window.electronAPI);
+            }
+        });
 
         document.getElementById('current-date').textContent = new Date().toLocaleDateString('fr-FR');
 
         // Liaison temps réel Formulaire <-> Aperçu
         const bindings = [
-            { input: 'input-crnum', view: 'view-crnum' },
-            { input: 'input-nom', view: 'view-nom' },
-            { input: 'input-sexe', view: 'view-sexe' },
-            { input: 'input-matrimoniale', view: 'view-matrimoniale' },
-            { input: 'input-age', view: 'view-age' },
-            { input: 'input-datenais', view: 'view-datenais' },
-            { input: 'input-lieunais', view: 'view-lieunais' },
-            { input: 'input-pere', view: 'view-pere' },
-            { input: 'input-mere', view: 'view-mere' },
-            { input: 'input-cin', view: 'view-cin' },
-            { input: 'input-cincal', view: 'view-cincal' },
-            { input: 'input-residence', view: 'view-residence' }
+            { input: 'input-crnum', view: 'view-crnum', fallback: '...' },
+            { input: 'input-nom', view: 'view-nom', fallback: '...' },
+            { input: 'input-sexe', view: 'view-sexe', fallback: 'M' },
+            { input: 'input-matrimoniale', view: 'view-matrimoniale', fallback: 'Célibataire' },
+            { input: 'input-age', view: 'view-age', fallback: '...' },
+            { input: 'input-datenais', view: 'view-datenais', fallback: '...' },
+            { input: 'input-lieunais', view: 'view-lieunais', fallback: '...' },
+            { input: 'input-pere', view: 'view-pere', fallback: '...' },
+            { input: 'input-mere', view: 'view-mere', fallback: '...' },
+            { input: 'input-cin', view: 'view-cin', fallback: '...' },
+            { input: 'input-cincal', view: 'view-cincal', fallback: '...' },
+            { input: 'input-residence', view: 'view-residence', fallback: '...' }
         ];
 
-        bindings.forEach(b => {
+        bindings.forEach((b) => {
             const el = document.getElementById(b.input);
-            el.addEventListener('input', (e) => {
-                document.getElementById(b.view).textContent = e.target.value || '...';
-            });
-            el.addEventListener('change', (e) => {
-                document.getElementById(b.view).textContent = e.target.value || '...';
-            });
+            const sync = (e) => {
+                document.getElementById(b.view).textContent = e.target.value || b.fallback;
+            };
+            el.addEventListener('input', sync);
+            el.addEventListener('change', sync);
         });
 
-        // Enregistrement et Impression PDF
-        document.getElementById('save-print-btn').addEventListener('click', async () => {
+        function resetFormAndPreview() {
+            bindings.forEach((b) => {
+                const el = document.getElementById(b.input);
+                if (el.tagName === 'SELECT') {
+                    el.selectedIndex = 0;
+                } else {
+                    el.value = '';
+                }
+                document.getElementById(b.view).textContent = b.fallback;
+            });
+        }
+
+        // Enregistrement uniquement
+        const saveBtn = document.getElementById('save-btn');
+        const printBtn = document.getElementById('print-btn');
+        const saveFeedback = document.getElementById('save-feedback');
+
+        saveBtn.addEventListener('click', async () => {
             const citoyenData = {
-                crnum: document.getElementById('input-crnum').value,
-                nom: document.getElementById('input-nom').value,
+                crnum: document.getElementById('input-crnum').value.trim(),
+                nom: document.getElementById('input-nom').value.trim(),
                 sexe: document.getElementById('input-sexe').value,
                 matrimoniale: document.getElementById('input-matrimoniale').value,
-                age: document.getElementById('input-age').value,
-                datenais: document.getElementById('input-datenais').value,
-                lieunais: document.getElementById('input-lieunais').value,
-                pere: document.getElementById('input-pere').value,
-                mere: document.getElementById('input-mere').value,
-                cin: document.getElementById('input-cin').value,
-                cincal: document.getElementById('input-cincal').value,
-                residence: document.getElementById('input-residence').value
+                age: document.getElementById('input-age').value.trim(),
+                datenais: document.getElementById('input-datenais').value.trim(),
+                lieunais: document.getElementById('input-lieunais').value.trim(),
+                pere: document.getElementById('input-pere').value.trim(),
+                mere: document.getElementById('input-mere').value.trim(),
+                cin: document.getElementById('input-cin').value.trim(),
+                cincal: document.getElementById('input-cincal').value.trim(),
+                residence: document.getElementById('input-residence').value.trim()
             };
 
             if (!citoyenData.nom) {
-                alert("Veuillez saisir au moins le nom du citoyen.");
+                alert('Veuillez saisir au moins le nom du citoyen.');
                 return;
             }
 
-            const res = await window.electronAPI.saveCitoyen(citoyenData);
-            if (res.success) {
+            saveBtn.disabled = true;
+            saveFeedback.style.color = 'var(--text-muted)';
+            saveFeedback.textContent = 'Enregistrement en cours...';
+
+            try {
+                const res = await window.electronAPI.saveCitoyen(citoyenData);
+                if (res?.success) {
+                    saveFeedback.style.color = 'var(--success)';
+                    saveFeedback.textContent = `Citoyen enregistré${res.id ? ` (ID #${res.id})` : ''}. Vous pouvez cliquer sur "Imprimer PDF".`;
+                    resetFormAndPreview();
+                } else {
+                    saveFeedback.style.color = 'var(--danger)';
+                    saveFeedback.textContent = '';
+                    alert("Erreur lors de l'enregistrement en base de données : " + (res?.error || 'échec inconnu'));
+                }
+            } catch (err) {
+                saveFeedback.style.color = 'var(--danger)';
+                saveFeedback.textContent = '';
+                alert("Erreur de communication avec la base de données : " + err.message);
+            } finally {
+                saveBtn.disabled = false;
+            }
+        });
+
+        // Impression PDF indépendante
+        printBtn.addEventListener('click', () => {
+            if (window.electronAPI?.printPDF) {
                 window.electronAPI.printPDF();
             } else {
-                alert("Erreur lors de l'enregistrement en base de données : " + res.error);
+                window.print();
             }
         });
     </script>
 </body>
+
 </html>

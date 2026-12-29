@@ -5,21 +5,23 @@
     <title>Registre des Citoyens - Fokontany Ambohibao</title>
     <style>
         :root {
-            --glass-bg: rgba(255, 255, 255, 0.75);
-            --glass-border: rgba(255, 255, 255, 0.6);
-            --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
+            --glass-bg: rgba(255, 255, 255, 0.78);
+            --glass-border: rgba(255, 255, 255, 0.7);
+            --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.12);
             --primary: #2563eb;
             --primary-hover: #1d4ed8;
-            --success: #16a34a;
+            --success: #15803d;
             --danger: #dc2626;
-            --text-main: #1e293b;
-            --text-muted: #64748b;
+            --text-main: #0f172a;
+            --text-muted: #475569;
         }
 
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            /* Fond dégradé subtil et moderne pour mettre en valeur le verre */
-            background: linear-gradient(135deg, #e0e7ff 0%, #f3e8ff 50%, #e2e8f0 100%);
+            background:
+                radial-gradient(circle at 15% 15%, rgba(37, 99, 235, 0.14), transparent 42%),
+                radial-gradient(circle at 85% 20%, rgba(21, 128, 61, 0.14), transparent 42%),
+                linear-gradient(135deg, #e0e7ff 0%, #f3e8ff 50%, #e2e8f0 100%);
             background-attachment: fixed;
             margin: 0;
             padding: 25px;
@@ -28,7 +30,123 @@
             box-sizing: border-box;
         }
 
-        /* Conteneur principal effet Glasmorphisme */
+        /* En-tête institutionnel identique à index.html et stats.html */
+        .top-header {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            max-width: 1500px;
+            margin: 0 auto 18px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            padding: 16px 26px;
+            border-radius: 18px;
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--glass-shadow);
+            overflow: hidden;
+        }
+
+        .top-header::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #15803d, #2563eb, #16a34a);
+        }
+
+        .brand-logo-wrap {
+            position: relative;
+            width: 72px;
+            height: 72px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.85);
+            border-radius: 16px;
+            border: 1px solid rgba(21, 128, 61, 0.22);
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+            overflow: hidden;
+        }
+
+        .brand-logo-wrap img {
+            width: 58px;
+            height: auto;
+            object-fit: contain;
+            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.12));
+        }
+
+        .brand-logo-wrap--republic {
+            width: 112px;
+            padding: 6px;
+            box-sizing: border-box;
+        }
+
+        .brand-logo-wrap--republic img {
+            width: 100%;
+            height: 100%;
+            max-width: none;
+            object-fit: contain;
+            transform: scale(1.22);
+            filter: none;
+        }
+
+        .brand-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            flex: 1;
+        }
+
+        .brand-kicker {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.4px;
+            color: var(--primary);
+        }
+
+        .brand-motto {
+            font-size: 20px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--success);
+            margin: 0;
+        }
+
+        .brand-subtitle {
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin: 0;
+        }
+
+        .brand-right-wrap {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-shrink: 0;
+        }
+
+        .brand-right {
+            text-align: right;
+            font-size: 11.5px;
+            color: var(--text-muted);
+            font-weight: 600;
+            line-height: 1.5;
+        }
+
+        .brand-right strong {
+            color: var(--text-main);
+            font-size: 12px;
+            letter-spacing: 0.6px;
+        }
+
         .container {
             background: var(--glass-bg);
             backdrop-filter: blur(12px);
@@ -41,18 +159,34 @@
             margin: 0 auto;
         }
 
+        .header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid rgba(226, 232, 240, 0.6);
+            padding-bottom: 12px;
+            margin-bottom: 20px;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
         h2 {
-            margin-top: 0;
+            margin: 0;
             color: var(--text-main);
             font-size: 20px;
             font-weight: 700;
             letter-spacing: -0.5px;
-            border-bottom: 2px solid rgba(226, 232, 240, 0.6);
-            padding-bottom: 12px;
-            margin-bottom: 20px;
         }
 
-        /* Barre de filtres et recherche */
+        .count-badge {
+            background: rgba(30, 41, 59, 0.1);
+            color: var(--text-main);
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
         .filter-bar {
             display: flex;
             gap: 12px;
@@ -93,7 +227,6 @@
             color: var(--text-muted);
         }
 
-        /* Boutons modernes */
         button {
             padding: 10px 18px;
             border: none;
@@ -107,18 +240,23 @@
             transition: all 0.2s ease;
         }
 
-        button:hover {
+        button:hover:not(:disabled) {
             background: var(--primary-hover);
             transform: translateY(-1px);
             box-shadow: 0 6px 15px rgba(37, 99, 235, 0.3);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
         }
 
         button.btn-success {
             background: var(--success);
             box-shadow: 0 4px 12px rgba(22, 163, 74, 0.2);
         }
-        button.btn-success:hover {
-            background: #15803d;
+        button.btn-success:hover:not(:disabled) {
+            background: #166534;
             box-shadow: 0 6px 15px rgba(22, 163, 74, 0.3);
         }
 
@@ -126,11 +264,10 @@
             background: rgba(100, 116, 139, 0.8);
             box-shadow: none;
         }
-        button.btn-secondary:hover {
+        button.btn-secondary:hover:not(:disabled) {
             background: rgba(71, 85, 105, 1);
         }
 
-        /* Tableau stylisé en verre */
         .table-container {
             overflow-x: auto;
             border-radius: 10px;
@@ -167,7 +304,6 @@
             background-color: rgba(255, 255, 255, 0.6);
         }
 
-        /* Badge pour le CR N° */
         .badge-cr {
             background: rgba(37, 99, 235, 0.1);
             color: var(--primary);
@@ -177,7 +313,6 @@
             font-size: 11px;
         }
 
-        /* Bouton Action Supprimer */
         .action-delete {
             background-color: var(--danger);
             padding: 6px 10px;
@@ -191,7 +326,7 @@
             transition: all 0.2s ease;
         }
 
-        .action-delete:hover {
+        .action-delete:hover:not(:disabled) {
             background-color: #b91c1c;
             transform: translateY(-1px);
         }
@@ -202,24 +337,53 @@
             padding: 30px;
             font-style: italic;
         }
+
+        .error-state {
+            text-align: center;
+            color: var(--danger);
+            padding: 24px;
+            font-weight: 600;
+        }
     </style>
 </head>
 <body>
+    <!-- En-tête institutionnel avec blason, thème et devise -->
+    <header class="top-header">
+        <div class="brand-logo-wrap">
+            <img src="logo.png" alt="Blason Antehirokà">
+        </div>
+        <div class="brand-meta">
+            <span class="brand-kicker">Kaominina Antehiroka • Fokontany Ambohibao</span>
+            <h1 class="brand-motto">Antehirokà Tsy Maintsy Mamiratra</h1>
+            <p class="brand-subtitle">Registre Complet des Citoyens &amp; Consultation des Dossiers</p>
+        </div>
+        <div class="brand-right-wrap">
+            <div class="brand-right">
+                <strong>REPOBLIKAN'I MADAGASIKARA</strong><br>
+                Fitiavana - Tanindrazana - Fandrosoana
+            </div>
+            <div class="brand-logo-wrap brand-logo-wrap--republic">
+                <img src="RebolikaMadagasikara.png" alt="Emblème de la République de Madagascar">
+            </div>
+        </div>
+    </header>
+
     <div class="container">
-        <h2>📂 Registre complet des Citoyens</h2>
-        
-        <!-- Barre de filtres moderne -->
-        <div class="filter-bar">
-            <input type="text" id="search-filter" placeholder="Rechercher par nom, CR N° ou CIN...">
-            <label>Du :</label>
-            <input type="date" id="start-date">
-            <label>Au :</label>
-            <input type="date" id="end-date">
-            <button id="reset-dates" class="btn-secondary">Effacer dates</button>
-            <button id="export-btn" class="btn-success">📥 Exporter Excel (CSV)</button>
+        <div class="header-row">
+            <h2>📂 Registre complet des Citoyens</h2>
+            <span id="registry-count" class="count-badge">0 citoyen</span>
         </div>
 
-        <!-- Tableau -->
+        <div class="filter-bar">
+            <input type="text" id="search-filter" placeholder="Rechercher par nom, CR N° ou CIN...">
+            <label for="start-date">Du :</label>
+            <input type="date" id="start-date">
+            <label for="end-date">Au :</label>
+            <input type="date" id="end-date">
+            <button id="reset-dates" type="button" class="btn-secondary">Effacer dates</button>
+            <button id="export-btn" type="button" class="btn-success">📥 Exporter Excel (CSV)</button>
+        </div>
+
         <div class="table-container">
             <table>
                 <thead>
@@ -246,49 +410,114 @@
         const searchInput = document.getElementById('search-filter');
         const startDateInput = document.getElementById('start-date');
         const endDateInput = document.getElementById('end-date');
+        const exportBtn = document.getElementById('export-btn');
+        const countBadge = document.getElementById('registry-count');
+
+        function escapeHtml(value) {
+            return String(value ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function formatDateFr(dateValue) {
+            if (!dateValue) return '-';
+            const parsed = new Date(dateValue);
+            return Number.isNaN(parsed.getTime()) ? '-' : parsed.toLocaleDateString('fr-FR');
+        }
+
+        function updateCount(total) {
+            countBadge.textContent = `${total} citoyen${total > 1 ? 's' : ''}`;
+        }
+
+        function debounce(fn, delay = 250) {
+            let timer = null;
+            return (...args) => {
+                clearTimeout(timer);
+                timer = setTimeout(() => fn(...args), delay);
+            };
+        }
 
         async function loadRegistry() {
+            const tbody = document.getElementById('registry-table-body');
             const params = {
-                searchFilter: searchInput.value,
-                startDate: startDateInput.value,
-                endDate: endDateInput.value
+                searchFilter: searchInput.value.trim(),
+                startDate: startDateInput.value || null,
+                endDate: endDateInput.value || null
             };
 
-            const res = await window.electronAPI.getCitoyens(params);
-            const tbody = document.getElementById('registry-table-body');
-            tbody.innerHTML = '';
+            try {
+                const res = await window.electronAPI.getCitoyens(params);
+                tbody.innerHTML = '';
 
-            if (res.success && res.data.length > 0) {
-                res.data.forEach(c => {
+                if (!res || !res.success) {
+                    updateCount(0);
+                    tbody.innerHTML = `<tr><td colspan="9" class="error-state">Erreur de chargement : ${escapeHtml(res?.error || 'réponse invalide')}</td></tr>`;
+                    return;
+                }
+
+                const rows = Array.isArray(res.data) ? res.data : [];
+                updateCount(rows.length);
+
+                if (rows.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="9" class="empty-state">Aucun citoyen trouvé pour cette période</td></tr>`;
+                    return;
+                }
+
+                rows.forEach((c) => {
                     const tr = document.createElement('tr');
+                    const ageLabel = c.age !== null && c.age !== undefined && c.age !== '' ? `${escapeHtml(c.age)} ans` : '? ans';
+
                     tr.innerHTML = `
-                        <td>${c.id}</td>
-                        <td><span class="badge-cr">${c.crnum || '-'}</span></td>
-                        <td><strong>${c.nom}</strong></td>
-                        <td>${c.sexe || ''} / ${c.age || '?'} ans</td>
-                        <td>${c.matrimoniale || '-'}</td>
-                        <td>${c.cin || ''}</td>
-                        <td>${c.residence || ''}</td>
-                        <td>${new Date(c.date_enregistrement).toLocaleDateString('fr-FR')}</td>
-                        <td><button class="action-delete" data-id="${c.id}">Supprimer</button></td>
+                        <td>${escapeHtml(c.id)}</td>
+                        <td><span class="badge-cr">${escapeHtml(c.crnum || '-')}</span></td>
+                        <td><strong>${escapeHtml(c.nom || '')}</strong></td>
+                        <td>${escapeHtml(c.sexe || '')} / ${ageLabel}</td>
+                        <td>${escapeHtml(c.matrimoniale || '-')}</td>
+                        <td>${escapeHtml(c.cin || '')}</td>
+                        <td>${escapeHtml(c.residence || '')}</td>
+                        <td>${escapeHtml(formatDateFr(c.date_enregistrement))}</td>
+                        <td><button class="action-delete" type="button" data-id="${escapeHtml(c.id)}">Supprimer</button></td>
                     `;
                     tbody.appendChild(tr);
                 });
 
-                document.querySelectorAll('.action-delete').forEach(btn => {
+                tbody.querySelectorAll('.action-delete').forEach((btn) => {
                     btn.addEventListener('click', async (e) => {
-                        if (confirm("Êtes-vous sûr de vouloir supprimer ce citoyen du registre ?")) {
-                            await window.electronAPI.deleteCitoyen(e.target.getAttribute('data-id'));
-                            loadRegistry();
+                        const targetBtn = e.currentTarget;
+                        const id = targetBtn.getAttribute('data-id');
+                        if (!id) return;
+
+                        if (!confirm('Êtes-vous sûr de vouloir supprimer ce citoyen du registre ?')) {
+                            return;
+                        }
+
+                        targetBtn.disabled = true;
+                        try {
+                            const delRes = await window.electronAPI.deleteCitoyen(id);
+                            if (!delRes || !delRes.success) {
+                                alert(`Erreur lors de la suppression : ${delRes?.error || 'échec inconnu'}`);
+                                targetBtn.disabled = false;
+                                return;
+                            }
+                            await loadRegistry();
+                        } catch (err) {
+                            alert(`Erreur IPC lors de la suppression : ${err.message}`);
+                            targetBtn.disabled = false;
                         }
                     });
                 });
-            } else {
-                tbody.innerHTML = `<tr><td colspan="9" class="empty-state">Aucun citoyen trouvé pour cette période</td></tr>`;
+            } catch (error) {
+                updateCount(0);
+                tbody.innerHTML = `<tr><td colspan="9" class="error-state">Erreur de connexion : ${escapeHtml(error.message)}</td></tr>`;
             }
         }
 
-        searchInput.addEventListener('input', loadRegistry);
+        const debouncedLoadRegistry = debounce(loadRegistry, 250);
+
+        searchInput.addEventListener('input', debouncedLoadRegistry);
         startDateInput.addEventListener('change', loadRegistry);
         endDateInput.addEventListener('change', loadRegistry);
 
@@ -299,9 +528,25 @@
             loadRegistry();
         });
 
-        document.getElementById('export-btn').addEventListener('click', () => window.electronAPI.exportCSV());
+        exportBtn.addEventListener('click', async () => {
+            exportBtn.disabled = true;
+            try {
+                const res = await window.electronAPI.exportCSV();
+                if (res?.success) {
+                    alert(`Export CSV réussi :\n${res.filePath}`);
+                } else if (!res?.cancelled) {
+                    alert(`Erreur export CSV : ${res?.error || 'échec inconnu'}`);
+                }
+            } catch (error) {
+                alert(`Erreur export CSV : ${error.message}`);
+            } finally {
+                exportBtn.disabled = false;
+            }
+        });
 
-        window.electronAPI.onRefresh(() => loadRegistry());
+        if (window.electronAPI?.onRefresh) {
+            window.electronAPI.onRefresh(() => loadRegistry());
+        }
 
         loadRegistry();
     </script>
