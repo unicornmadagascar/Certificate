@@ -15,10 +15,11 @@
             --danger: #dc2626;
             --cert-ink: #0f172a;
             --cert-sub: #334155;
-            --cert-blue: #1d4ed8;
-            --cert-blue-dark: #1e3a8a;
+            --cert-hand: 'Segoe Script', 'Bradley Hand', 'Brush Script MT', cursive;
             --text-main: #0f172a;
             --text-muted: #475569;
+            --cert-blue: #1d4ed8;
+            /* Bleu pour les titres et éléments importants du certificat */
         }
 
         body {
@@ -301,16 +302,16 @@
             min-height: 18px;
         }
 
-        /* Aperçu A4 du Certificat */
+        /* Aperçu A4 du Certificat (sans cadre noir) */
         .certificate {
-            border: 2px solid var(--cert-ink);
+            border: none;
             padding: 24px 26px;
             background: #ffffff;
             text-align: center;
             font-size: 11.5px;
             line-height: 1.45;
             margin-top: 15px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            box-shadow: none;
             border-radius: 6px;
             color: var(--cert-ink);
         }
@@ -431,18 +432,23 @@
             margin-bottom: 10px;
         }
 
+        /* Lettres manuscrites bleues non grasses + pointillés noirs non gras */
         .cert-val {
             color: var(--cert-blue);
-            font-weight: 700;
+            font-family: var(--cert-hand);
+            font-weight: 400;
+            font-size: 13px;
         }
 
         .line {
-            border-bottom: 1px dotted var(--cert-blue);
+            border-bottom: 1px dotted var(--cert-ink);
             display: inline-block;
-            min-height: 16px;
-            font-weight: 700;
+            min-height: 18px;
+            font-family: var(--cert-hand);
+            font-weight: 400;
+            font-size: 13px;
             padding: 0 4px;
-            color: var(--cert-blue-dark);
+            color: var(--cert-blue);
         }
 
         .cert-footer {
@@ -472,6 +478,23 @@
                 background: white !important;
                 border: none !important;
                 box-shadow: none !important;
+            }
+
+            .certificate {
+                border: none !important;
+                box-shadow: none !important;
+                margin-top: 0 !important;
+            }
+
+            .cert-val,
+            .line {
+                color: var(--cert-blue) !important;
+                font-family: var(--cert-hand) !important;
+                font-weight: 400 !important;
+            }
+
+            .line {
+                border-bottom: 1px dotted var(--cert-ink) !important;
             }
 
             .top-header,
@@ -596,7 +619,8 @@
                     <div>
                         <span class="cert-mg-bold">FARITRA ANALAMANGA | DISTRIKA AMBOHIDRATRIMO</span>
                         <span class="cert-fr-sub">REGION ANALAMANGA • DISTRICT AMBOHIDRATRIMO</span>
-                        <span class="cert-mg-bold" style="margin-top: 4px; display: inline-block;">KAOMININA ANTEHIROKA • FOKONTANY AMBOHIBAO</span>
+                        <span class="cert-mg-bold" style="margin-top: 4px; display: inline-block;">KAOMININA ANTEHIROKA
+                            • FOKONTANY AMBOHIBAO</span>
                         <span class="cert-fr-sub">COMMUNE ANTEHIROKA • FOKONTANY AMBOHIBAO</span>
                     </div>
                     <div style="text-align: right;">
@@ -662,11 +686,13 @@
 
                 <div class="cert-footer">
                     <div>
-                        <span class="cert-mg-bold">DUPLICATA DU : ........................</span>
+                        <span class="cert-mg-bold">DUPLICATA DU : <span class="line"
+                                style="width: 110px;"></span></span>
                         <span class="cert-fr-sub">DUPLICATA EN DATE DU</span>
                     </div>
                     <div style="text-align: right;">
-                        <span class="cert-mg-bold">FAIT A AMBOHIBAO, LE <span class="cert-val" id="current-date"></span></span>
+                        <span class="cert-mg-bold">FAIT A AMBOHIBAO, LE <span class="cert-val"
+                                id="current-date"></span></span>
                         <span class="cert-fr-sub">FAIT A AMBOHIBAO</span>
                         <div class="cert-mg-bold" style="margin-top: 10px;">NY SEFO FOKONTANY</div>
                         <span class="cert-fr-sub">LE CHEF FOKONTANY</span>

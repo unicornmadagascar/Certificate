@@ -313,6 +313,49 @@
             font-size: 11px;
         }
 
+        .action-group {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .action-pdf {
+            background-color: var(--success);
+            padding: 6px 10px;
+            border-radius: 6px;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 600;
+            box-shadow: 0 2px 6px rgba(21, 128, 61, 0.2);
+            transition: all 0.2s ease;
+        }
+
+        .action-pdf:hover:not(:disabled) {
+            background-color: #166534;
+            transform: translateY(-1px);
+        }
+
+        .action-edit {
+            background-color: var(--primary);
+            padding: 6px 10px;
+            border-radius: 6px;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 600;
+            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.2);
+            transition: all 0.2s ease;
+        }
+
+        .action-edit:hover:not(:disabled) {
+            background-color: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+
         .action-delete {
             background-color: var(--danger);
             padding: 6px 10px;
@@ -343,6 +386,92 @@
             color: var(--danger);
             padding: 24px;
             font-weight: 600;
+        }
+
+        /* Modale d'édition */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.45);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-card {
+            background: #ffffff;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 680px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 24px 28px;
+            box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+            box-sizing: border-box;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 12px;
+            margin-bottom: 18px;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            font-size: 17px;
+            color: var(--text-main);
+        }
+
+        .modal-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .modal-field {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            margin-bottom: 12px;
+        }
+
+        .modal-field.full {
+            grid-column: 1 / -1;
+        }
+
+        .modal-field label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .modal-field input,
+        .modal-field select {
+            padding: 9px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 13px;
+            color: var(--text-main);
+            box-sizing: border-box;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 16px;
+            padding-top: 14px;
+            border-top: 1px solid #e2e8f0;
         }
     </style>
 </head>
@@ -406,12 +535,94 @@
         </div>
     </div>
 
+    <!-- Modale de modification d'un citoyen -->
+    <div id="edit-modal" class="modal-backdrop" aria-hidden="true">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="edit-modal-title">Modifier le citoyen</h3>
+                <button type="button" id="edit-close-btn" class="btn-secondary">Fermer</button>
+            </div>
+            <form id="edit-form">
+                <input type="hidden" id="edit-id">
+                <div class="modal-grid">
+                    <div class="modal-field">
+                        <label for="edit-crnum">CR N°</label>
+                        <input type="text" id="edit-crnum">
+                    </div>
+                    <div class="modal-field">
+                        <label for="edit-nom">Nom et Prénom *</label>
+                        <input type="text" id="edit-nom" required>
+                    </div>
+                    <div class="modal-field">
+                        <label for="edit-sexe">Sexe</label>
+                        <select id="edit-sexe">
+                            <option value="M">Masculin (M)</option>
+                            <option value="F">Féminin (F)</option>
+                        </select>
+                    </div>
+                    <div class="modal-field">
+                        <label for="edit-matrimoniale">Situation Matrimoniale</label>
+                        <select id="edit-matrimoniale">
+                            <option value="Célibataire">Célibataire</option>
+                            <option value="Marié(e)">Marié(e)</option>
+                            <option value="Divorcé(e)">Divorcé(e)</option>
+                            <option value="Veuf/Veuve">Veuf / Veuve</option>
+                        </select>
+                    </div>
+                    <div class="modal-field">
+                        <label for="edit-age">Âge</label>
+                        <input type="number" id="edit-age" min="0" max="150">
+                    </div>
+                    <div class="modal-field">
+                        <label for="edit-datenais">Date de naissance</label>
+                        <input type="text" id="edit-datenais">
+                    </div>
+                    <div class="modal-field full">
+                        <label for="edit-lieunais">Lieu de naissance</label>
+                        <input type="text" id="edit-lieunais">
+                    </div>
+                    <div class="modal-field">
+                        <label for="edit-pere">Nom du Père</label>
+                        <input type="text" id="edit-pere">
+                    </div>
+                    <div class="modal-field">
+                        <label for="edit-mere">Nom de la Mère</label>
+                        <input type="text" id="edit-mere">
+                    </div>
+                    <div class="modal-field">
+                        <label for="edit-cin">CIN N°</label>
+                        <input type="text" id="edit-cin">
+                    </div>
+                    <div class="modal-field">
+                        <label for="edit-cincal">Délivré le / à</label>
+                        <input type="text" id="edit-cincal">
+                    </div>
+                    <div class="modal-field full">
+                        <label for="edit-residence">Adresse Résidentielle</label>
+                        <input type="text" id="edit-residence">
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" id="edit-cancel-btn" class="btn-secondary">Annuler</button>
+                    <button type="submit" id="edit-save-btn" class="btn-success">Enregistrer les modifications</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <script>
         const searchInput = document.getElementById('search-filter');
         const startDateInput = document.getElementById('start-date');
         const endDateInput = document.getElementById('end-date');
         const exportBtn = document.getElementById('export-btn');
         const countBadge = document.getElementById('registry-count');
+
+        const editModal = document.getElementById('edit-modal');
+        const editForm = document.getElementById('edit-form');
+        const editSaveBtn = document.getElementById('edit-save-btn');
+
+        let currentRows = [];
+        let originalEditData = null;
 
         function escapeHtml(value) {
             return String(value ?? '')
@@ -440,6 +651,50 @@
             };
         }
 
+        function readEditForm() {
+            return {
+                crnum: document.getElementById('edit-crnum').value.trim(),
+                nom: document.getElementById('edit-nom').value.trim(),
+                sexe: document.getElementById('edit-sexe').value,
+                matrimoniale: document.getElementById('edit-matrimoniale').value,
+                age: document.getElementById('edit-age').value.trim(),
+                datenais: document.getElementById('edit-datenais').value.trim(),
+                lieunais: document.getElementById('edit-lieunais').value.trim(),
+                pere: document.getElementById('edit-pere').value.trim(),
+                mere: document.getElementById('edit-mere').value.trim(),
+                cin: document.getElementById('edit-cin').value.trim(),
+                cincal: document.getElementById('edit-cincal').value.trim(),
+                residence: document.getElementById('edit-residence').value.trim()
+            };
+        }
+
+        function closeEditModal() {
+            editModal.classList.remove('open');
+            editModal.setAttribute('aria-hidden', 'true');
+            originalEditData = null;
+        }
+
+        function openEditModal(citoyen) {
+            document.getElementById('edit-modal-title').textContent = `Modifier le citoyen #${citoyen.id}`;
+            document.getElementById('edit-id').value = citoyen.id;
+            document.getElementById('edit-crnum').value = citoyen.crnum || '';
+            document.getElementById('edit-nom').value = citoyen.nom || '';
+            document.getElementById('edit-sexe').value = citoyen.sexe || 'M';
+            document.getElementById('edit-matrimoniale').value = citoyen.matrimoniale || 'Célibataire';
+            document.getElementById('edit-age').value = citoyen.age ?? '';
+            document.getElementById('edit-datenais').value = citoyen.datenais || '';
+            document.getElementById('edit-lieunais').value = citoyen.lieunais || '';
+            document.getElementById('edit-pere').value = citoyen.pere || '';
+            document.getElementById('edit-mere').value = citoyen.mere || '';
+            document.getElementById('edit-cin').value = citoyen.cin || '';
+            document.getElementById('edit-cincal').value = citoyen.cincal || '';
+            document.getElementById('edit-residence').value = citoyen.residence || '';
+
+            originalEditData = readEditForm();
+            editModal.classList.add('open');
+            editModal.setAttribute('aria-hidden', 'false');
+        }
+
         async function loadRegistry() {
             const tbody = document.getElementById('registry-table-body');
             const params = {
@@ -453,12 +708,14 @@
                 tbody.innerHTML = '';
 
                 if (!res || !res.success) {
+                    currentRows = [];
                     updateCount(0);
                     tbody.innerHTML = `<tr><td colspan="9" class="error-state">Erreur de chargement : ${escapeHtml(res?.error || 'réponse invalide')}</td></tr>`;
                     return;
                 }
 
                 const rows = Array.isArray(res.data) ? res.data : [];
+                currentRows = rows;
                 updateCount(rows.length);
 
                 if (rows.length === 0) {
@@ -479,9 +736,46 @@
                         <td>${escapeHtml(c.cin || '')}</td>
                         <td>${escapeHtml(c.residence || '')}</td>
                         <td>${escapeHtml(formatDateFr(c.date_enregistrement))}</td>
-                        <td><button class="action-delete" type="button" data-id="${escapeHtml(c.id)}">Supprimer</button></td>
+                        <td>
+                            <div class="action-group">
+                                <button class="action-pdf" type="button" data-id="${escapeHtml(c.id)}">PDF</button>
+                                <button class="action-edit" type="button" data-id="${escapeHtml(c.id)}">Modifier</button>
+                                <button class="action-delete" type="button" data-id="${escapeHtml(c.id)}">Supprimer</button>
+                            </div>
+                        </td>
                     `;
                     tbody.appendChild(tr);
+                });
+
+                tbody.querySelectorAll('.action-pdf').forEach((btn) => {
+                    btn.addEventListener('click', async (e) => {
+                        const targetBtn = e.currentTarget;
+                        const id = targetBtn.getAttribute('data-id');
+                        const citoyen = currentRows.find((r) => String(r.id) === String(id));
+                        if (!citoyen) return;
+
+                        targetBtn.disabled = true;
+                        try {
+                            const res = await window.electronAPI.exportCertificatePDF(citoyen);
+                            if (res?.success) {
+                                alert(`Certificat PDF généré :\n${res.filePath}`);
+                            } else if (!res?.cancelled) {
+                                alert(`Erreur génération PDF : ${res?.error || 'échec inconnu'}`);
+                            }
+                        } catch (err) {
+                            alert(`Erreur IPC PDF : ${err.message}`);
+                        } finally {
+                            targetBtn.disabled = false;
+                        }
+                    });
+                });
+
+                tbody.querySelectorAll('.action-edit').forEach((btn) => {
+                    btn.addEventListener('click', (e) => {
+                        const id = e.currentTarget.getAttribute('data-id');
+                        const citoyen = currentRows.find((r) => String(r.id) === String(id));
+                        if (citoyen) openEditModal(citoyen);
+                    });
                 });
 
                 tbody.querySelectorAll('.action-delete').forEach((btn) => {
@@ -510,10 +804,53 @@
                     });
                 });
             } catch (error) {
+                currentRows = [];
                 updateCount(0);
                 tbody.innerHTML = `<tr><td colspan="9" class="error-state">Erreur de connexion : ${escapeHtml(error.message)}</td></tr>`;
             }
         }
+
+        document.getElementById('edit-close-btn').addEventListener('click', closeEditModal);
+        document.getElementById('edit-cancel-btn').addEventListener('click', closeEditModal);
+
+        editModal.addEventListener('click', (e) => {
+            if (e.target === editModal) closeEditModal();
+        });
+
+        editForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('edit-id').value;
+            const data = readEditForm();
+
+            if (!data.nom) {
+                alert('Le nom et prénom du citoyen est obligatoire.');
+                return;
+            }
+
+            if (originalEditData && JSON.stringify(data) === JSON.stringify(originalEditData)) {
+                alert('Aucune modification détectée.');
+                return;
+            }
+
+            if (!confirm('Confirmer la mise à jour de ce dossier citoyen ?')) {
+                return;
+            }
+
+            editSaveBtn.disabled = true;
+            try {
+                const res = await window.electronAPI.updateCitoyen(id, data);
+                if (!res || !res.success) {
+                    alert(`Erreur lors de la modification : ${res?.error || 'échec inconnu'}`);
+                    return;
+                }
+                closeEditModal();
+                await loadRegistry();
+            } catch (err) {
+                alert(`Erreur IPC lors de la modification : ${err.message}`);
+            } finally {
+                editSaveBtn.disabled = false;
+            }
+        });
 
         const debouncedLoadRegistry = debounce(loadRegistry, 250);
 

@@ -2,6 +2,7 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('electronAPI', {
   printPDF: () => ipcRenderer.send('print-pdf'),
+  exportCertificatePDF: (citoyenData) => ipcRenderer.invoke('pdf:export-certificate', citoyenData),
   saveCitoyen: (data) => ipcRenderer.invoke('db:save-citoyen', data),
   getCitoyens: (params) => ipcRenderer.invoke('db:get-citoyens', params),
   updateCitoyen: (id, data) => ipcRenderer.invoke('db:update-citoyen', { id, data }),
