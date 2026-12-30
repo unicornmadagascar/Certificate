@@ -2,13 +2,9 @@
   "name": "certificat-residence-antehiroka",
   "version": "1.0.0",
   "description": "Application de gestion des certificats de résidence et registre des citoyens - Fokontany Antehiroka",
-  "keywords": [
-    "Certificate"
-  ],
+  "keywords": ["Certificate"],
   "homepage": "https://github.com/unicornmadagascar/Certificate#readme",
-  "bugs": {
-    "url": "https://github.com/unicornmadagascar/Certificate/issues"
-  },
+  "bugs": { "url": "https://github.com/unicornmadagascar/Certificate/issues" },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/unicornmadagascar/Certificate.git"
@@ -19,9 +15,11 @@
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "build": "electron-builder"
+    "build": "electron-builder",
+    "dist:win": "electron-builder --win nsis --x64"
   },
   "dependencies": {
+    "dotenv": "^16.4.5",
     "pg": "^8.11.3"
   },
   "devDependencies": {
@@ -31,19 +29,36 @@
   "build": {
     "appId": "com.fokontany.antehiroka.certificat",
     "productName": "Registre Certificat Residence Antehiroka",
-    "directories": {
-      "output": "dist"
-    },
+    "directories": { "output": "dist" },
+    "files": [
+      "main.js",
+      "preload.js",
+      "license.js",
+      "index.html",
+      "registry.html",
+      "stats.html",
+      "splash.html",
+      "logo.png",
+      "RebolikaMadagasikara.png",
+      "qrAmbohibao.png",
+      "public_ed25519.pem",
+      "node_modules/**/*",
+      "!generate-license.js",
+      "!**/generate-license.js",
+      "!**/*.private.pem",
+      "!**/private.key",
+      "!.env*"
+    ],
     "win": {
-      "target": [
-        {
-          "target": "nsis",
-          "arch": [
-            "x64"
-          ]
-        }
-      ],
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
       "icon": "logo.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Registre Certificat Residence Antehiroka"
     }
   }
 }
