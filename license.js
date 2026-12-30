@@ -2,10 +2,14 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 const crypto = require('crypto');
+const { execFileSync } = require('child_process');
 
 const TRIAL_DAYS = 7;
 const CLOCK_SKEW_MS = 5 * 60 * 1000;
 const OVERRIDE_PREFIX = 'AMBO-';
+
+const REG_KEY = 'HKCU\\Software\\FokontanyAmbohibao\\LicenseGuard';
+const REG_VALUE = 'StateToken';
 
 // Clé publique Ed25519 (PEM) embarquée dans l'application (jamais la clé privée)
 const PUBLIC_KEY_PEM = (process.env.LICENSE_PUBLIC_KEY_PEM || `-----BEGIN PUBLIC KEY-----
@@ -40,6 +44,57 @@ function signStatePayload(app, payload) {
     .digest('hex');
 }
 
+function computeRegistryMac(data) {
+  const key = crypto
+    .createHash('sha256')
+    .update(`${getMachineId()}|fokontany-ambohibao-reg-guard-v1`)
+    .digest();
+  return crypto.createHmac('sha256', key).update(JSON.stringify(data)).digest('hex');
+}
+
+function readRegistryGuard() {
+  if (process.platform !== 'win32') return null;
+  try {
+    const out = execFileSync('reg', ['query', REG_KEY, '/v', REG_VALUE], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    });
+    const match = out.match(/REG_SZ\s+(.+)/);
+    if (!match) return null;
+    const parsed = JSON.parse(match[1].trim());
+    if (!parsed?.data || parsed.mac !== computeRegistryMac(parsed.data)) return null;
+    return parsed.data;
+  } catch (_) {
+    return null;
+  }
+}
+
+function writeRegistryGuard(data) {
+  if (process.platform !== 'win32') return;
+  try {
+    const envelope = JSON.stringify({ data, mac: computeRegistryMac(data) });
+    execFileSync('reg', ['add', REG_KEY, '/v', REG_VALUE, '/t', 'REG_SZ', '/d', envelope, '/f'], {
+      stdio: 'ignore',
+    });
+  } catch (_) {
+    // Ignorer si la stratégie Windows interdit l'écriture registre
+  }
+}
+
+function syncRegistryGuard(payload) {
+  const current = readRegistryGuard() || {};
+  const machineId = getMachineId();
+  const next = {
+    machineId,
+    trialStartedAt: current.trialStartedAt || (payload.mode === 'trial' ? payload.issuedAt : null),
+    trialExpiresAt: current.trialExpiresAt || (payload.mode === 'trial' ? payload.expiresAt : null),
+    maxObservedAt: Math.max(current.maxObservedAt || 0, payload.maxObservedAt || 0, payload.lastSeenAt || 0),
+    lastMode: payload.mode || current.lastMode || 'trial',
+    lastExpiresAt: Math.max(current.lastExpiresAt || 0, payload.expiresAt || 0),
+  };
+  writeRegistryGuard(next);
+}
+
 function compareSemver(a, b) {
   const pa = String(a || '0.0.0').split('.').map((n) => parseInt(n, 10) || 0);
   const pb = String(b || '0.0.0').split('.').map((n) => parseInt(n, 10) || 0);
@@ -64,13 +119,19 @@ function writeState(app, state) {
   const sig = signStatePayload(app, state.payload);
   fs.mkdirSync(path.dirname(filePath), { recursive: true });
   fs.writeFileSync(filePath, JSON.stringify({ payload: state.payload, sig }, null, 2), 'utf8');
+  syncRegistryGuard(state.payload);
 }
 
 function evaluateState(app, payload, appVersion) {
   const now = Date.now();
   const machineId = getMachineId();
+  const guard = readRegistryGuard();
+  const observedCeiling = Math.max(
+    typeof payload.maxObservedAt === 'number' ? payload.maxObservedAt : 0,
+    typeof guard?.maxObservedAt === 'number' ? guard.maxObservedAt : 0
+  );
 
-  if (typeof payload.maxObservedAt === 'number' && now + CLOCK_SKEW_MS < payload.maxObservedAt) {
+  if (observedCeiling > 0 && now + CLOCK_SKEW_MS < observedCeiling) {
     return {
       valid: false,
       status: 'clock_rollback',
@@ -82,7 +143,7 @@ function evaluateState(app, payload, appVersion) {
   }
 
   payload.lastSeenAt = now;
-  payload.maxObservedAt = Math.max(payload.maxObservedAt || 0, now);
+  payload.maxObservedAt = Math.max(observedCeiling, now);
 
   if (payload.machineId && payload.machineId !== '*' && payload.machineId !== machineId) {
     return {
@@ -140,6 +201,33 @@ function getLicenseStatus(app) {
   const now = Date.now();
 
   if (!fs.existsSync(filePath)) {
+    const guard = readRegistryGuard();
+    const sameMachineGuard = guard && (!guard.machineId || guard.machineId === machineId);
+
+    // Si l'essai a déjà été consommé sur ce poste, on ne recrée pas un nouvel essai gratuit
+    if (sameMachineGuard && (guard.trialStartedAt || guard.lastExpiresAt)) {
+      const expiresAt = guard.trialExpiresAt || guard.lastExpiresAt || now;
+      const payload = {
+        mode: 'expired',
+        org: 'Fokontany Ambohibao',
+        machineId,
+        issuedAt: guard.trialStartedAt || now,
+        expiresAt,
+        lastSeenAt: now,
+        maxObservedAt: Math.max(guard.maxObservedAt || 0, now),
+        minVersion: '0.0.0',
+      };
+      writeState(app, { payload });
+      return {
+        valid: false,
+        status: 'expired',
+        message: 'Période d’essai déjà consommée ou licence expirée. Importez un fichier .lic ou un code hors ligne.',
+        machineId,
+        expiresAt,
+        minVersion: '0.0.0',
+      };
+    }
+
     const payload = {
       mode: 'trial',
       org: 'Fokontany Ambohibao',
@@ -190,6 +278,12 @@ function activateLicenseFile(app, licFilePath) {
     return { success: false, error: 'Fichier de licence expiré ou date d’expiration invalide.' };
   }
 
+  const machineId = getMachineId();
+  if (payload.machineId && payload.machineId !== '*' && payload.machineId !== machineId) {
+    return { success: false, error: `Licence non associée à ce poste (${machineId}).` };
+  }
+
+  const guard = readRegistryGuard();
   const nextState = {
     mode: 'licensed',
     org: payload.org || 'Fokontany Ambohibao',
@@ -198,7 +292,7 @@ function activateLicenseFile(app, licFilePath) {
     expiresAt,
     minVersion: payload.minVersion || '0.0.0',
     lastSeenAt: Date.now(),
-    maxObservedAt: Date.now(),
+    maxObservedAt: Math.max(guard?.maxObservedAt || 0, Date.now()),
   };
 
   writeState(app, { payload: nextState });
@@ -239,6 +333,7 @@ function activateOfflineCode(app, codeRaw) {
     return { success: false, error: `Code non associé à ce poste (${machineId}).` };
   }
 
+  const guard = readRegistryGuard();
   const nextState = {
     mode: 'override',
     org: p.org || 'Fokontany Ambohibao',
@@ -247,7 +342,7 @@ function activateOfflineCode(app, codeRaw) {
     expiresAt,
     minVersion: p.minVersion || '0.0.0',
     lastSeenAt: Date.now(),
-    maxObservedAt: Date.now(),
+    maxObservedAt: Math.max(guard?.maxObservedAt || 0, Date.now()),
   };
 
   writeState(app, { payload: nextState });
