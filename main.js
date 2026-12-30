@@ -2,6 +2,12 @@ const { app, BrowserWindow, Menu, ipcMain, dialog } = require('electron');
 const path = require('path');
 const { Pool } = require('pg');
 const fs = require('fs');
+const {
+  getMachineId,
+  getLicenseStatus,
+  activateLicenseFile,
+  activateOfflineCode,
+} = require('./license');
 
 // Chargement explicite du fichier .env à la racine du projet
 require('dotenv').config({ path: path.join(__dirname, '.env') });
@@ -149,6 +155,71 @@ app.on('before-quit', async () => {
   }
 });
 
+// Notifier toutes les fenêtres ouvertes lors d'un changement (CRUD ou licence)
+function notifyAllWindows(channel, data) {
+  if (registryWindow && !registryWindow.isDestroyed()) registryWindow.webContents.send(channel, data);
+  if (statsWindow && !statsWindow.isDestroyed()) statsWindow.webContents.send(channel, data);
+  if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send(channel, data);
+}
+
+// Garde-fou licence : bloque écritures, impressions et exports PDF si inactive
+function assertLicenseActive() {
+  const status = getLicenseStatus(app);
+  if (!status.valid) {
+    const err = new Error(status.message || 'Licence inactive.');
+    err.code = status.status || 'LICENSE_INVALID';
+    err.status = status;
+    throw err;
+  }
+  return status;
+}
+
+// ==========================================
+// GESTIONNAIRES IPC (Licence Hors Ligne)
+// ==========================================
+
+ipcMain.handle('license:status', () => {
+  const status = getLicenseStatus(app);
+  return { success: true, status, machineId: getMachineId() };
+});
+
+ipcMain.handle('license:import-file', async (event) => {
+  try {
+    const parentWin = BrowserWindow.fromWebContents(event.sender) || mainWindow;
+    const { filePaths } = await dialog.showOpenDialog(parentWin, {
+      title: 'Importer un fichier de licence (.lic)',
+      filters: [{ name: 'Fichiers de licence', extensions: ['lic', 'json'] }],
+      properties: ['openFile'],
+    });
+
+    if (!filePaths || filePaths.length === 0) {
+      return { success: false, cancelled: true };
+    }
+
+    const res = activateLicenseFile(app, filePaths[0]);
+    if (res.success) {
+      notifyAllWindows('license-updated', res.status);
+    }
+    return res;
+  } catch (error) {
+    console.error('Erreur import licence :', error);
+    return { success: false, error: error.message };
+  }
+});
+
+ipcMain.handle('license:activate-code', (event, code) => {
+  try {
+    const res = activateOfflineCode(app, code);
+    if (res.success) {
+      notifyAllWindows('license-updated', res.status);
+    }
+    return res;
+  } catch (error) {
+    console.error('Erreur activation code hors ligne :', error);
+    return { success: false, error: error.message };
+  }
+});
+
 // Événements IPC pour la navigation entre fenêtres
 ipcMain.on('open-stats-window', () => {
   console.log('IPC reçu : open-stats-window');
@@ -165,19 +236,24 @@ ipcMain.on('print-pdf', (event) => {
   const win = BrowserWindow.fromWebContents(event.sender) || mainWindow;
   if (!win || win.isDestroyed()) return;
 
+  try {
+    assertLicenseActive();
+  } catch (err) {
+    notifyAllWindows('license-updated', err.status || getLicenseStatus(app));
+    dialog.showMessageBox(win, {
+      type: 'warning',
+      title: 'Licence requise',
+      message: err.message,
+    });
+    return;
+  }
+
   win.webContents.print({ silent: false, printBackground: true }, (success, failureReason) => {
     if (!success) {
       console.error('Échec impression PDF :', failureReason);
     }
   });
 });
-
-// Notifier toutes les fenêtres ouvertes lors d'un changement (CRUD)
-function notifyAllWindows(channel, data) {
-  if (registryWindow && !registryWindow.isDestroyed()) registryWindow.webContents.send(channel, data);
-  if (statsWindow && !statsWindow.isDestroyed()) statsWindow.webContents.send(channel, data);
-  if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send(channel, data);
-}
 
 // Helper : échappement HTML pour le rendu PDF
 function escapeHtml(value) {
@@ -204,7 +280,7 @@ function getImageDataUri(fileName) {
   }
 }
 
-// Helper : construction du HTML A4 du certificat de résidence (sans cadre noir, écriture manuscrite noire non grasse)
+// Helper : construction du HTML A4 du certificat de résidence (aligné sur residence fidy 2.pdf)
 function buildCertificateHtml(c) {
   const certDate = new Date().toLocaleDateString('fr-FR');
   const ageText = c.age !== null && c.age !== undefined && String(c.age).trim() !== ''
@@ -228,143 +304,285 @@ function buildCertificateHtml(c) {
       color: #0f172a;
       background: #ffffff;
     }
+    .certificate-shell {
+      display: grid;
+      grid-template-columns: 28px 1fr;
+      gap: 10px;
+      background: #ffffff;
+      padding: 12px 14px 12px 6px;
+    }
+    .cert-vertical-spine {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-left: 1.5px solid #0f172a;
+      padding-left: 4px;
+      font-size: 9px;
+      letter-spacing: 0.8px;
+      color: #0f172a;
+    }
+    .cert-vertical-label {
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+    .cert-vertical-val {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      font-weight: 800;
+      font-size: 10.5px;
+      color: #0f172a;
+      font-variant-numeric: tabular-nums;
+    }
     .certificate {
-      border: none;
-      padding: 16px 20px;
-      font-size: 12px;
-      line-height: 1.5;
+      text-align: center;
+      font-size: 11px;
+      line-height: 1.42;
+      padding: 4px 6px 4px 4px;
     }
     .cert-banner {
       display: grid;
-      grid-template-columns: 86px 1fr 86px;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: start;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .cert-left-group {
+      display: flex;
       align-items: flex-start;
-      gap: 12px;
-      margin-bottom: 10px;
+      gap: 8px;
+      justify-self: start;
+      text-align: left;
+    }
+    .cert-logo-img {
+      width: 66px;
+      height: 66px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+    .cert-commune-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.3;
+      font-size: 7px;          /* plus petit (au lieu de 8.5px) */
+      padding-top: 22px;       /* descend le bloc texte plus bas */
+      letter-spacing: 0.2px;
+    }
+    .cert-center-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      justify-self: center;
+      gap: 3px;
+    }
+    .cert-republic-emblem {
+      width: 102px;
+      height: 66px;
+      object-fit: contain;
+    }
+    .cert-rep-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: #0f172a;
+    }
+    .cert-rep-motto {
+      font-size: 7.8px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #334155;
+    }
+    .cert-right-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-self: end;
+      gap: 3px;
+    }
+    .cert-qr-img {
+      width: 62px;
+      height: 62px;
+      object-fit: contain;
+      border: 1px solid #cbd5e1;
+      padding: 2px;
+      background: #ffffff;
+    }
+    .cert-fokontany-caption {
+      font-size: 8px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: #0f172a;
       text-align: center;
     }
-    .cert-side-col { display: flex; justify-content: center; }
-    .cert-qr-img { width: 68px; height: 68px; object-fit: contain; padding: 2px; }
-    .cert-logo-img { width: 68px; height: 68px; object-fit: contain; }
-    .cert-center-col { display: flex; flex-direction: column; align-items: center; gap: 2px; }
-    .cert-republic-emblem { width: 96px; height: 64px; object-fit: contain; margin-bottom: 3px; }
-    .cert-rep-title { font-size: 14px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; }
-    .cert-rep-motto { font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: #334155; }
-    .cert-meta-row { display: flex; justify-content: space-between; font-size: 10px; margin-bottom: 12px; }
-    .cert-mg-bold { font-weight: 800; text-transform: uppercase; color: #0f172a; }
-    .cert-fr-sub { display: block; font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.4px; color: #334155; }
-    .cert-title-wrap { text-align: center; margin: 12px 0 16px; }
-    .cert-title-mg { font-size: 16px; font-weight: 800; text-transform: uppercase; text-decoration: underline; }
-    .cert-title-fr { font-size: 10.5px; letter-spacing: 0.8px; color: #334155; margin-top: 2px; }
-    .cert-field-row { margin-bottom: 12px; }
+    .cert-mg-bold {
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #0f172a;
+    }
+    .cert-fr-sub {
+      display: block;
+      font-size: 7.6px;
+      text-transform: uppercase;
+      letter-spacing: 0.35px;
+      color: #334155;
+      margin-top: 1px;
+    }
+    .cert-title-wrap {
+      text-align: center;
+      margin: 12px 0 12px;
+    }
+    .cert-title-mg {
+      font-size: 15.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      text-decoration: underline;
+      color: #0f172a;
+    }
+    .cert-title-fr {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #334155;
+      margin-top: 2px;
+    }
+    .cert-body {
+      text-align: left;
+    }
+    .cert-field-row {
+      margin-bottom: 9px;
+    }
     .cert-val {
-        color: #1d4ed8;
-        font-family: 'Segoe Script', 'Bradley Hand', 'Brush Script MT', cursive;
-        font-weight: 400;
-        font-size: 13.5px;
-     }
+      color: #1d4ed8;
+      font-family: 'Segoe Script', 'Bradley Hand', 'Brush Script MT', cursive;
+      font-weight: 400;
+      font-size: 12.5px;
+    }
     .line {
-        border-bottom: 1px dotted #0f172a;
-        display: inline-block;
-        min-height: 18px;
-        padding: 0 4px;
-        color: #1d4ed8;
-        font-family: 'Segoe Script', 'Bradley Hand', 'Brush Script MT', cursive;
-        font-weight: 400;
-        font-size: 13.5px;
-     }
+      border-bottom: 1px dotted #0f172a;
+      display: inline-block;
+      min-height: 17px;
+      padding: 0 4px;
+      color: #1d4ed8;
+      font-family: 'Segoe Script', 'Bradley Hand', 'Brush Script MT', cursive;
+      font-weight: 400;
+      font-size: 12.5px;
+    }
+    .cert-legal-note {
+      margin: 12px 0 14px;
+      font-size: 8.5px;
+      line-height: 1.45;
+      text-align: center;
+    }
     .cert-footer {
-      margin-top: 28px;
+      margin-top: 16px;
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      font-size: 10.5px;
+      font-size: 9.5px;
+      text-align: left;
     }
   </style>
 </head>
 <body>
-  <div class="certificate">
-    <div class="cert-banner">
-      <div class="cert-side-col">${qrUri ? `<img src="${qrUri}" alt="QR" class="cert-qr-img">` : ''}</div>
-      <div class="cert-center-col">
-        ${emblemUri ? `<img src="${emblemUri}" alt="Emblème" class="cert-republic-emblem">` : ''}
-        <div class="cert-rep-title">REPOBLIKAN'I MADAGASIKARA</div>
-        <div class="cert-rep-motto">FITIAVANA - TANINDRAZANA - FANDROSOANA</div>
-      </div>
-      <div class="cert-side-col">${logoUri ? `<img src="${logoUri}" alt="Blason" class="cert-logo-img">` : ''}</div>
+  <div class="certificate-shell">
+    <div class="cert-vertical-spine">
+      <span class="cert-vertical-label">CR N° :</span>
+      <span class="cert-vertical-val">${escapeHtml(c.crnum || '...')}</span>
     </div>
 
-    <div class="cert-meta-row">
-      <div>
-        <span class="cert-mg-bold">FARITRA ANALAMANGA | DISTRIKA AMBOHIDRATRIMO</span>
-        <span class="cert-fr-sub">REGION ANALAMANGA • DISTRICT AMBOHIDRATRIMO</span>
-        <span class="cert-mg-bold" style="margin-top:4px;display:inline-block;">KAOMININA ANTEHIROKA • FOKONTANY AMBOHIBAO</span>
-        <span class="cert-fr-sub">COMMUNE ANTEHIROKA • FOKONTANY AMBOHIBAO</span>
-      </div>
-      <div style="text-align:right;">
-        <span class="cert-mg-bold">CR N° : <span class="cert-val">${escapeHtml(c.crnum || '...')}</span></span>
-        <span class="cert-fr-sub">N° CERTIFICAT</span>
-      </div>
-    </div>
+    <div class="certificate">
+      <div class="cert-banner">
+        <div class="cert-left-group">
+          ${logoUri ? `<img src="${logoUri}" alt="Blason Antehirokà" class="cert-logo-img">` : ''}
+          <div class="cert-commune-text">
+            <span class="cert-mg-bold">FARITRA ANALAMANGA</span>
+            <span class="cert-mg-bold">DISTRIKA AMBOHIDRATRIMO</span>
+            <span class="cert-mg-bold">KAOMININA ANTEHIROKA</span>
+          </div>
+        </div>
 
-    <div class="cert-title-wrap">
-      <div class="cert-title-mg">FANAMARINAM-PONENANA</div>
-      <div class="cert-title-fr">CERTIFICAT DE RESIDENCE</div>
-    </div>
+        <div class="cert-center-slot">
+          ${emblemUri ? `<img src="${emblemUri}" alt="Emblème de la République de Madagascar" class="cert-republic-emblem">` : ''}
+          <div class="cert-rep-title">REPOBLIKAN'I MADAGASIKARA</div>
+          <div class="cert-rep-motto">FITIAVANA - TANINDRAZANA - FANDROSOANA</div>
+        </div>
 
-    <div class="cert-body">
-      <div class="cert-field-row">
-        <span class="cert-mg-bold">NY SEFO FOKONTANY DIA MANAMARINA FA :</span>
-        <span class="cert-fr-sub">LE CHEF FOKONTANY CERTIFIE QUE :</span>
+        <div class="cert-right-group">
+          ${qrUri ? `<img src="${qrUri}" alt="QR Code Fokontany Ambohibao" class="cert-qr-img">` : ''}
+          <span class="cert-fokontany-caption">FOKONTANY AMBOHIBAO</span>
+        </div>
       </div>
-      <div class="cert-field-row">
-        <span class="cert-mg-bold">ATOA, RTOA :</span>
-        <span class="line" style="width:50%;">${escapeHtml(c.nom || '...')}</span>
-        (<span class="cert-val">${escapeHtml(c.sexe || 'M')}</span>) -
-        <span class="cert-val">${escapeHtml(c.matrimoniale || 'Célibataire')}</span>
-        <span class="cert-fr-sub">MR, MME, MLLE / NOM ET PRENOMS</span>
-      </div>
-      <div class="cert-field-row">
-        <span class="cert-mg-bold">TERAKA TAMIN'NY :</span>
-        <span class="line" style="width:22%;">${escapeHtml(c.datenais || '...')}</span>
-        (<span class="cert-mg-bold">ÂGE :</span> <span class="cert-val">${ageText}</span> ANS)
-        <span class="cert-mg-bold">TAO :</span>
-        <span class="line" style="width:24%;">${escapeHtml(c.lieunais || '...')}</span>
-        <span class="cert-fr-sub">NE(E) LE / LIEU DE NAISSANCE</span>
-      </div>
-      <div class="cert-field-row">
-        <span class="cert-mg-bold">ZANAKI' :</span>
-        <span class="line" style="width:74%;">${escapeHtml(c.pere || '...')}</span>
-        <span class="cert-fr-sub">FILS / FILLE DE (PERE)</span>
-      </div>
-      <div class="cert-field-row">
-        <span class="cert-mg-bold">SY :</span>
-        <span class="line" style="width:79%;">${escapeHtml(c.mere || '...')}</span>
-        <span class="cert-fr-sub">ET DE (MERE)</span>
-      </div>
-      <div class="cert-field-row">
-        <span class="cert-mg-bold">KARATRA CIN N° :</span>
-        <span class="line" style="width:24%;">${escapeHtml(c.cin || '...')}</span>
-        <span class="cert-mg-bold">NATAO NY :</span>
-        <span class="line" style="width:34%;">${escapeHtml(c.cincal || '...')}</span>
-        <span class="cert-fr-sub">CARTE NATIONALE D'IDENTITE • DELIVREE LE / A</span>
-      </div>
-      <div class="cert-field-row">
-        <span class="cert-mg-bold">RESIDE ACTUELLEMENT A :</span>
-        <span class="line" style="width:56%;">${escapeHtml(c.residence || '...')}</span>
-        <span class="cert-fr-sub">ADRESSE RESIDENTIELLE</span>
-      </div>
-    </div>
 
-    <div class="cert-footer">
-      <div>
-        <span class="cert-mg-bold">DUPLICATA DU : <span class="line" style="width:110px;"></span></span>
-        <span class="cert-fr-sub">DUPLICATA EN DATE DU</span>
+      <div class="cert-title-wrap">
+        <div class="cert-title-mg">FANAMARINAM-PONENANA</div>
+        <div class="cert-title-fr">CERTIFICAT DE RESIDENCE</div>
       </div>
-      <div style="text-align:right;">
-        <span class="cert-mg-bold">FAIT A AMBOHIBAO, LE <span class="cert-val">${certDate}</span></span>
-        <span class="cert-fr-sub">FAIT A AMBOHIBAO</span>
-        <div class="cert-mg-bold" style="margin-top:16px;">NY SEFO FOKONTANY</div>
-        <span class="cert-fr-sub">LE CHEF FOKONTANY</span>
+
+      <div class="cert-body">
+        <div class="cert-field-row">
+          <span class="cert-mg-bold">NY SEFO FOKONTANY DIA MANAMARINA FA :</span>
+          <span class="cert-fr-sub">LE CHEF FOKONTANY CERTIFIE QUE :</span>
+        </div>
+        <div class="cert-field-row">
+          <span class="cert-mg-bold">ATOA, RTOA :</span>
+          <span class="line" style="width:50%;">${escapeHtml(c.nom || '...')}</span>
+          (<span class="cert-val">${escapeHtml(c.sexe || 'M')}</span>) -
+          <span class="cert-val">${escapeHtml(c.matrimoniale || 'Célibataire')}</span>
+          <span class="cert-fr-sub">MR, MME, MLLE / NOM ET PRENOMS</span>
+        </div>
+        <div class="cert-field-row">
+          <span class="cert-mg-bold">TERAKA TAMIN'NY :</span>
+          <span class="line" style="width:21%;">${escapeHtml(c.datenais || '...')}</span>
+          (<span class="cert-mg-bold">ÂGE :</span> <span class="cert-val">${ageText}</span> ANS)
+          <span class="cert-mg-bold">TAO :</span>
+          <span class="line" style="width:25%;">${escapeHtml(c.lieunais || '...')}</span>
+          <span class="cert-fr-sub">NE(E) LE / LIEU DE NAISSANCE</span>
+        </div>
+        <div class="cert-field-row">
+          <span class="cert-mg-bold">ZANAKI' :</span>
+          <span class="line" style="width:75%;">${escapeHtml(c.pere || '...')}</span>
+          <span class="cert-fr-sub">FILS / FILLE DE (PERE)</span>
+        </div>
+        <div class="cert-field-row">
+          <span class="cert-mg-bold">SY :</span>
+          <span class="line" style="width:80%;">${escapeHtml(c.mere || '...')}</span>
+          <span class="cert-fr-sub">ET DE (MERE)</span>
+        </div>
+        <div class="cert-field-row">
+          <span class="cert-mg-bold">KARATRA CIN N° :</span>
+          <span class="line" style="width:24%;">${escapeHtml(c.cin || '...')}</span>
+          <span class="cert-mg-bold">NATAO NY :</span>
+          <span class="line" style="width:34%;">${escapeHtml(c.cincal || '...')}</span>
+          <span class="cert-fr-sub">CARTE NATIONALE D'IDENTITE • DELIVREE LE / A</span>
+        </div>
+        <div class="cert-field-row">
+          <span class="cert-mg-bold">RESIDE ACTUELLEMENT A :</span>
+          <span class="line" style="width:56%;">${escapeHtml(c.residence || '...')}</span>
+          <span class="cert-fr-sub">ADRESSE RESIDENTIELLE</span>
+        </div>
+      </div>
+
+      <div class="cert-legal-note">
+        <span class="cert-mg-bold">OMENA ITY FANAMARINANA ITY MBA HAMPIASAINA KA HANAN-KERY AMIN'IZAY REHETRA MILA AZY.</span>
+        <span class="cert-fr-sub">EN FOI DE QUOI LE PRESENT LUI EST DELIVRE POUR SERVIR ET VALOIR CE QUE DE DROIT.</span>
+      </div>
+
+      <div class="cert-footer">
+        <div>
+          <span class="cert-mg-bold">DUPLICATA DU : <span class="line" style="width:105px;"></span></span>
+          <span class="cert-fr-sub">DUPLICATA EN DATE DU</span>
+        </div>
+        <div style="text-align:right;">
+          <span class="cert-mg-bold">FAIT A AMBOHIBAO, LE <span class="cert-val">${certDate}</span></span>
+          <span class="cert-fr-sub">COMMUNE ANTEHIROKA • FOKONTANY AMBOHIBAO</span>
+          <div class="cert-mg-bold" style="margin-top:12px;">NY SEFO FOKONTANY</div>
+          <span class="cert-fr-sub">LE CHEF FOKONTANY</span>
+        </div>
       </div>
     </div>
   </div>
@@ -403,6 +621,7 @@ function buildDemographicFilters(sexe, ageGroup, values = []) {
 ipcMain.handle('pdf:export-certificate', async (event, citoyenData) => {
   let pdfWin = null;
   try {
+    const lic = assertLicenseActive();
     const safeName = String(citoyenData?.nom || 'certificat')
       .trim()
       .replace(/[^a-zA-Z0-9_-]+/g, '_');
@@ -444,10 +663,11 @@ ipcMain.handle('pdf:export-certificate', async (event, citoyenData) => {
     });
 
     fs.writeFileSync(filePath, pdfBuffer);
-    return { success: true, filePath };
+    return { success: true, filePath, licenseStatus: lic.status };
   } catch (error) {
     console.error('Erreur génération PDF certificat :', error);
-    return { success: false, error: error.message };
+    if (error.status) notifyAllWindows('license-updated', error.status);
+    return { success: false, error: error.message, code: error.code };
   } finally {
     if (pdfWin && !pdfWin.isDestroyed()) {
       pdfWin.destroy();
@@ -458,6 +678,7 @@ ipcMain.handle('pdf:export-certificate', async (event, citoyenData) => {
 // 1. Enregistrer un nouveau citoyen
 ipcMain.handle('db:save-citoyen', async (event, data) => {
   try {
+    assertLicenseActive();
     const query = `
       INSERT INTO citoyens (crnum, nom, sexe, matrimoniale, age, datenais, lieunais, pere, mere, cin, cincal, residence, date_enregistrement)
       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, NOW())
@@ -487,7 +708,8 @@ ipcMain.handle('db:save-citoyen', async (event, data) => {
     return { success: true, id: result.rows[0].id };
   } catch (error) {
     console.error('Erreur insertion DB :', error);
-    return { success: false, error: error.message };
+    if (error.status) notifyAllWindows('license-updated', error.status);
+    return { success: false, error: error.message, code: error.code };
   }
 });
 
@@ -529,6 +751,7 @@ ipcMain.handle('db:get-citoyens', async (event, { searchFilter, startDate, endDa
 // 3. Mettre à jour un citoyen (avec contrôle anti-doublon CR N° et audit date_modification)
 ipcMain.handle('db:update-citoyen', async (event, { id, data }) => {
   try {
+    assertLicenseActive();
     const citizenId = parseInt(id, 10);
     if (!Number.isInteger(citizenId) || citizenId <= 0) {
       return { success: false, error: 'Identifiant citoyen invalide.' };
@@ -584,13 +807,15 @@ ipcMain.handle('db:update-citoyen', async (event, { id, data }) => {
     return { success: true, id: result.rows[0].id };
   } catch (error) {
     console.error('Erreur mise à jour DB :', error);
-    return { success: false, error: error.message };
+    if (error.status) notifyAllWindows('license-updated', error.status);
+    return { success: false, error: error.message, code: error.code };
   }
 });
 
 // 4. Supprimer un citoyen
 ipcMain.handle('db:delete-citoyen', async (event, id) => {
   try {
+    assertLicenseActive();
     const citizenId = parseInt(id, 10);
     if (!Number.isInteger(citizenId) || citizenId <= 0) {
       return { success: false, error: 'Identifiant citoyen invalide.' };
@@ -604,7 +829,8 @@ ipcMain.handle('db:delete-citoyen', async (event, id) => {
     return { success: true, id: result.rows[0].id };
   } catch (error) {
     console.error('Erreur suppression DB :', error);
-    return { success: false, error: error.message };
+    if (error.status) notifyAllWindows('license-updated', error.status);
+    return { success: false, error: error.message, code: error.code };
   }
 });
 

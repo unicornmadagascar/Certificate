@@ -2,3 +2,17 @@ node_modules/
 dist/
 .env
 *.log
+
+# Clés de signature de licence & fichiers clients (NE JAMAIS COMMITER)
+private_ed25519.pem
+public_ed25519.pem
+*.pem
+*.lic
+license.state.json
+
+# Dossiers de packaging / sauvegardes locales
+build/
+out/
+backups/
+*.sql
+*.dump

@@ -12,5 +12,17 @@ contextBridge.exposeInMainWorld('electronAPI', {
   exportCSV: () => ipcRenderer.invoke('db:export-csv'),
   openStats: () => ipcRenderer.send('open-stats-window'),
   openRegistry: () => ipcRenderer.send('open-registry-window'),
-  onRefresh: (callback) => ipcRenderer.on('refresh-data', (event, ...args) => callback(...args)),
+  onRefresh: (callback) => {
+    ipcRenderer.removeAllListeners('refresh-data');
+    ipcRenderer.on('refresh-data', (event, ...args) => callback(...args));
+  },
+
+  // Licence hors ligne (.lic & code AMBO-...)
+  getLicenseStatus: () => ipcRenderer.invoke('license:status'),
+  importLicenseFile: () => ipcRenderer.invoke('license:import-file'),
+  activateOfflineCode: (code) => ipcRenderer.invoke('license:activate-code', code),
+  onLicenseUpdated: (callback) => {
+    ipcRenderer.removeAllListeners('license-updated');
+    ipcRenderer.on('license-updated', (event, status) => callback(status));
+  },
 });

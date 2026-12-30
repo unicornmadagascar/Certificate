@@ -28,6 +28,13 @@
             color: var(--text-main);
             min-height: 100vh;
             box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .page-content {
+            flex: 1 0 auto;
+            width: 100%;
         }
 
         /* En-tête institutionnel identique à index.html et stats.html */
@@ -170,6 +177,13 @@
             flex-wrap: wrap;
         }
 
+        .header-badges {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
         h2 {
             margin: 0;
             color: var(--text-main);
@@ -185,6 +199,22 @@
             border-radius: 999px;
             font-size: 12px;
             font-weight: 700;
+        }
+
+        .license-badge {
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            background: rgba(21, 128, 61, 0.12);
+            color: var(--success);
+            border: 1px solid rgba(21, 128, 61, 0.25);
+        }
+
+        .license-badge.is-locked {
+            background: rgba(220, 38, 38, 0.12);
+            color: var(--danger);
+            border-color: rgba(220, 38, 38, 0.35);
         }
 
         .filter-bar {
@@ -247,7 +277,7 @@
         }
 
         button:disabled {
-            opacity: 0.6;
+            opacity: 0.55;
             cursor: not-allowed;
         }
 
@@ -473,67 +503,212 @@
             padding-top: 14px;
             border-top: 1px solid #e2e8f0;
         }
+
+        /* Pied de page institutionnel fixé en bas du flux */
+        .app-footer {
+            position: relative;
+            flex-shrink: 0;
+            width: 100%;
+            max-width: 1500px;
+            margin: 24px auto 0;
+            padding: 18px 26px;
+            box-sizing: border-box;
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 18px;
+            box-shadow: var(--glass-shadow);
+            overflow: hidden;
+            display: grid;
+            grid-template-columns: 1.3fr 1fr 1fr;
+            gap: 20px;
+            align-items: center;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .app-footer::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #15803d, #2563eb, #16a34a);
+        }
+
+        .footer-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .footer-brand img {
+            width: 38px;
+            height: 38px;
+            object-fit: contain;
+        }
+
+        .footer-title {
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--text-main);
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            margin: 0 0 2px;
+        }
+
+        .footer-sub {
+            font-size: 11.5px;
+            color: var(--text-muted);
+            margin: 0;
+        }
+
+        .footer-center {
+            text-align: center;
+            line-height: 1.6;
+        }
+
+        .footer-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(21, 128, 61, 0.12);
+            color: var(--success);
+            font-weight: 700;
+            font-size: 11px;
+        }
+
+        .footer-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--success);
+        }
+
+        .footer-right {
+            text-align: right;
+            line-height: 1.6;
+        }
+
+        .footer-right strong {
+            color: var(--text-main);
+        }
+
+        @media (max-width: 900px) {
+            .app-footer {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .footer-brand {
+                justify-content: center;
+            }
+
+            .footer-right {
+                text-align: center;
+            }
+        }
+
+        @media print {
+            .app-footer {
+                display: none !important;
+            }
+        }
     </style>
 </head>
 <body>
-    <!-- En-tête institutionnel avec blason, thème et devise -->
-    <header class="top-header">
-        <div class="brand-logo-wrap">
-            <img src="logo.png" alt="Blason Antehirokà">
-        </div>
-        <div class="brand-meta">
-            <span class="brand-kicker">Kaominina Antehiroka • Fokontany Ambohibao</span>
-            <h1 class="brand-motto">Antehirokà Tsy Maintsy Mamiratra</h1>
-            <p class="brand-subtitle">Registre Complet des Citoyens &amp; Consultation des Dossiers</p>
-        </div>
-        <div class="brand-right-wrap">
-            <div class="brand-right">
-                <strong>REPOBLIKAN'I MADAGASIKARA</strong><br>
-                Fitiavana - Tanindrazana - Fandrosoana
+    <div class="page-content">
+        <!-- En-tête institutionnel avec blason, thème et devise -->
+        <header class="top-header">
+            <div class="brand-logo-wrap">
+                <img src="logo.png" alt="Blason Antehirokà">
             </div>
-            <div class="brand-logo-wrap brand-logo-wrap--republic">
-                <img src="RebolikaMadagasikara.png" alt="Emblème de la République de Madagascar">
+            <div class="brand-meta">
+                <span class="brand-kicker">Kaominina Antehiroka • Fokontany Ambohibao</span>
+                <h1 class="brand-motto">Antehirokà Tsy Maintsy Mamiratra</h1>
+                <p class="brand-subtitle">Registre Complet des Citoyens &amp; Consultation des Dossiers</p>
             </div>
-        </div>
-    </header>
+            <div class="brand-right-wrap">
+                <div class="brand-right">
+                    <strong>REPOBLIKAN'I MADAGASIKARA</strong><br>
+                    Fitiavana - Tanindrazana - Fandrosoana
+                </div>
+                <div class="brand-logo-wrap brand-logo-wrap--republic">
+                    <img src="RebolikaMadagasikara.png" alt="Emblème de la République de Madagascar">
+                </div>
+            </div>
+        </header>
 
-    <div class="container">
-        <div class="header-row">
-            <h2>📂 Registre complet des Citoyens</h2>
-            <span id="registry-count" class="count-badge">0 citoyen</span>
-        </div>
+        <div class="container">
+            <div class="header-row">
+                <h2>📂 Registre complet des Citoyens</h2>
+                <div class="header-badges">
+                    <span id="registry-license-badge" class="license-badge">Licence : vérification...</span>
+                    <span id="registry-count" class="count-badge">0 citoyen</span>
+                </div>
+            </div>
 
-        <div class="filter-bar">
-            <input type="text" id="search-filter" placeholder="Rechercher par nom, CR N° ou CIN...">
-            <label for="start-date">Du :</label>
-            <input type="date" id="start-date">
-            <label for="end-date">Au :</label>
-            <input type="date" id="end-date">
-            <button id="reset-dates" type="button" class="btn-secondary">Effacer dates</button>
-            <button id="export-btn" type="button" class="btn-success">📥 Exporter Excel (CSV)</button>
-        </div>
+            <div class="filter-bar">
+                <input type="text" id="search-filter" placeholder="Rechercher par nom, CR N° ou CIN...">
+                <label for="start-date">Du :</label>
+                <input type="date" id="start-date">
+                <label for="end-date">Au :</label>
+                <input type="date" id="end-date">
+                <button id="reset-dates" type="button" class="btn-secondary">Effacer dates</button>
+                <button id="export-btn" type="button" class="btn-success">📥 Exporter Excel (CSV)</button>
+            </div>
 
-        <div class="table-container">
-            <table>
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>CR N°</th>
-                        <th>Nom et Prénom</th>
-                        <th>Sexe / Âge</th>
-                        <th>Matrimoniale</th>
-                        <th>CIN N°</th>
-                        <th>Adresse Résidentielle</th>
-                        <th>Date Enreg.</th>
-                        <th>Action</th>
-                    </tr>
-                </thead>
-                <tbody id="registry-table-body">
-                    <!-- Données dynamiques -->
-                </tbody>
-            </table>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>CR N°</th>
+                            <th>Nom et Prénom</th>
+                            <th>Sexe / Âge</th>
+                            <th>Matrimoniale</th>
+                            <th>CIN N°</th>
+                            <th>Adresse Résidentielle</th>
+                            <th>Date Enreg.</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="registry-table-body">
+                        <!-- Données dynamiques -->
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>
+
+    <footer class="app-footer">
+        <div class="footer-brand">
+            <img src="logo.png" alt="Blason Antehirokà">
+            <div>
+                <p class="footer-title">Fokontany Ambohibao</p>
+                <p class="footer-sub">Commune Antehiroka • District Ambohidratrimo • Analamanga</p>
+            </div>
+        </div>
+
+        <div class="footer-center">
+            <span class="footer-status">
+                <span class="footer-dot"></span>
+                Base PostgreSQL : registre_citoyens
+            </span>
+            <div class="footer-sub" style="margin-top: 4px;">
+                Registre Complet &amp; Délivrance des Certificats PDF
+            </div>
+        </div>
+
+        <div class="footer-right">
+            <div><strong>Antehirokà Tsy Maintsy Mamiratra</strong></div>
+            <div>&copy; <span id="footer-year"></span> — Tous droits réservés • Version 1.0</div>
+        </div>
+    </footer>
 
     <!-- Modale de modification d'un citoyen -->
     <div id="edit-modal" class="modal-backdrop" aria-hidden="true">
@@ -611,11 +786,17 @@
     </div>
 
     <script>
+        const footerYear = document.getElementById('footer-year');
+        if (footerYear) {
+            footerYear.textContent = new Date().getFullYear();
+        }
+
         const searchInput = document.getElementById('search-filter');
         const startDateInput = document.getElementById('start-date');
         const endDateInput = document.getElementById('end-date');
         const exportBtn = document.getElementById('export-btn');
         const countBadge = document.getElementById('registry-count');
+        const licenseBadge = document.getElementById('registry-license-badge');
 
         const editModal = document.getElementById('edit-modal');
         const editForm = document.getElementById('edit-form');
@@ -623,6 +804,37 @@
 
         let currentRows = [];
         let originalEditData = null;
+        let isLicenseValid = true;
+        let lastLicenseMessage = '';
+
+        function applyLicenseLockToRows() {
+            const locked = !isLicenseValid;
+            licenseBadge.textContent = isLicenseValid
+                ? (lastLicenseMessage || 'Licence active')
+                : `Lecture seule : ${lastLicenseMessage || 'Licence requise'}`;
+            licenseBadge.classList.toggle('is-locked', locked);
+
+            document.querySelectorAll('.action-pdf, .action-edit, .action-delete').forEach((btn) => {
+                btn.disabled = locked;
+                btn.title = locked ? (lastLicenseMessage || 'Licence requise') : '';
+            });
+            editSaveBtn.disabled = locked;
+            editSaveBtn.title = locked ? (lastLicenseMessage || 'Licence requise') : '';
+        }
+
+        async function refreshLicenseState() {
+            if (!window.electronAPI?.getLicenseStatus) return;
+            try {
+                const res = await window.electronAPI.getLicenseStatus();
+                if (res?.success && res.status) {
+                    isLicenseValid = Boolean(res.status.valid);
+                    lastLicenseMessage = res.status.message || '';
+                    applyLicenseLockToRows();
+                }
+            } catch (_) {
+                // Conserver l'état courant si l'IPC n'est pas prêt
+            }
+        }
 
         function escapeHtml(value) {
             return String(value ?? '')
@@ -675,6 +887,10 @@
         }
 
         function openEditModal(citoyen) {
+            if (!isLicenseValid) {
+                alert(lastLicenseMessage || 'Modification bloquée : licence requise.');
+                return;
+            }
             document.getElementById('edit-modal-title').textContent = `Modifier le citoyen #${citoyen.id}`;
             document.getElementById('edit-id').value = citoyen.id;
             document.getElementById('edit-crnum').value = citoyen.crnum || '';
@@ -754,18 +970,36 @@
                         const citoyen = currentRows.find((r) => String(r.id) === String(id));
                         if (!citoyen) return;
 
+                        if (!isLicenseValid) {
+                            alert(lastLicenseMessage || 'Export PDF bloqué : licence requise.');
+                            return;
+                        }
+
+                        if (!window.electronAPI?.exportCertificatePDF) {
+                            alert('Fonction exportCertificatePDF indisponible.');
+                            return;
+                        }
+
+                        const previousLabel = targetBtn.textContent;
                         targetBtn.disabled = true;
+                        targetBtn.textContent = 'PDF...';
                         try {
                             const res = await window.electronAPI.exportCertificatePDF(citoyen);
                             if (res?.success) {
                                 alert(`Certificat PDF généré :\n${res.filePath}`);
                             } else if (!res?.cancelled) {
-                                alert(`Erreur génération PDF : ${res?.error || 'échec inconnu'}`);
+                                const errMsg = res?.error || 'échec inconnu';
+                                if (String(res?.code || '').startsWith('LICENSE') || errMsg.toLowerCase().includes('licence')) {
+                                    isLicenseValid = false;
+                                    lastLicenseMessage = errMsg;
+                                }
+                                alert(`Erreur génération PDF : ${errMsg}`);
                             }
                         } catch (err) {
                             alert(`Erreur IPC PDF : ${err.message}`);
                         } finally {
-                            targetBtn.disabled = false;
+                            targetBtn.textContent = previousLabel;
+                            applyLicenseLockToRows();
                         }
                     });
                 });
@@ -793,16 +1027,18 @@
                             const delRes = await window.electronAPI.deleteCitoyen(id);
                             if (!delRes || !delRes.success) {
                                 alert(`Erreur lors de la suppression : ${delRes?.error || 'échec inconnu'}`);
-                                targetBtn.disabled = false;
+                                applyLicenseLockToRows();
                                 return;
                             }
                             await loadRegistry();
                         } catch (err) {
                             alert(`Erreur IPC lors de la suppression : ${err.message}`);
-                            targetBtn.disabled = false;
+                            applyLicenseLockToRows();
                         }
                     });
                 });
+
+                applyLicenseLockToRows();
             } catch (error) {
                 currentRows = [];
                 updateCount(0);
@@ -848,7 +1084,7 @@
             } catch (err) {
                 alert(`Erreur IPC lors de la modification : ${err.message}`);
             } finally {
-                editSaveBtn.disabled = false;
+                applyLicenseLockToRows();
             }
         });
 
@@ -885,6 +1121,17 @@
             window.electronAPI.onRefresh(() => loadRegistry());
         }
 
+        if (window.electronAPI?.onLicenseUpdated) {
+            window.electronAPI.onLicenseUpdated((status) => {
+                if (status) {
+                    isLicenseValid = Boolean(status.valid);
+                    lastLicenseMessage = status.message || '';
+                    applyLicenseLockToRows();
+                }
+            });
+        }
+
+        refreshLicenseState();
         loadRegistry();
     </script>
 </body>
