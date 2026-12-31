@@ -9,15 +9,26 @@ const {
   activateOfflineCode,
 } = require('./license');
 
-// Chargement explicite du fichier .env à la racine du projet
-require('dotenv').config({ path: path.join(__dirname, '.env') });
+// Chargement du fichier .env depuis un emplacement externe (et non depuis app.asar)
+const envCandidates = [
+  path.join(path.dirname(process.execPath), '.env'),
+  path.join(app.getPath('userData'), '.env'),
+  path.join(__dirname, '.env'),
+];
+
+for (const envPath of envCandidates) {
+  if (fs.existsSync(envPath)) {
+    require('dotenv').config({ path: envPath });
+    break;
+  }
+}
 
 // Configuration de la connexion PostgreSQL via .env (avec valeurs de repli locales)
 const pool = new Pool({
   user: process.env.DB_USER || 'postgres',
   host: process.env.DB_HOST || 'localhost',
   database: process.env.DB_NAME || 'registre_citoyens',
-  password: process.env.DB_PASSWORD || '',
+  password: String(process.env.DB_PASSWORD ?? ''),
   port: parseInt(process.env.DB_PORT || '5432', 10),
 });
 
@@ -29,6 +40,16 @@ let splashWindow = null;
 let mainWindow = null;
 let statsWindow = null;
 let registryWindow = null;
+let mapWindow = null;
+
+// Helper : conversion sûre d'une coordonnée GPS en float ou null
+function parseCoordOrNull(value) {
+  if (value === undefined || value === null || String(value).trim() === '') {
+    return null;
+  }
+  const num = Number(value);
+  return Number.isFinite(num) ? num : null;
+}
 
 // 1. Fenêtre Splash Screen (Chargement avec le Blason)
 function createSplashWindow() {
@@ -133,6 +154,35 @@ function createRegistryWindow() {
   });
 }
 
+// 5. Fenêtre Carte des Citoyens (Leaflet / Géolocalisation)
+function createMapWindow() {
+  if (mapWindow && !mapWindow.isDestroyed()) {
+    mapWindow.focus();
+    return;
+  }
+
+  mapWindow = new BrowserWindow({
+    width: 1280,
+    height: 820,
+    autoHideMenuBar: true,
+    menuBarVisible: false,
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
+      nodeIntegration: false,
+      contextIsolation: true,
+    },
+  });
+
+  mapWindow.webContents.on('did-fail-load', (event, errorCode, errorDescription) => {
+    console.error('Échec chargement map.html :', errorCode, errorDescription);
+  });
+
+  mapWindow.loadFile('map.html');
+  mapWindow.on('closed', () => {
+    mapWindow = null;
+  });
+}
+
 // Démarrage de l'application avec le Splash Screen
 app.whenReady().then(() => {
   Menu.setApplicationMenu(null);
@@ -159,6 +209,7 @@ app.on('before-quit', async () => {
 function notifyAllWindows(channel, data) {
   if (registryWindow && !registryWindow.isDestroyed()) registryWindow.webContents.send(channel, data);
   if (statsWindow && !statsWindow.isDestroyed()) statsWindow.webContents.send(channel, data);
+  if (mapWindow && !mapWindow.isDestroyed()) mapWindow.webContents.send(channel, data);
   if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send(channel, data);
 }
 
@@ -229,6 +280,11 @@ ipcMain.on('open-stats-window', () => {
 ipcMain.on('open-registry-window', () => {
   console.log('IPC reçu : open-registry-window');
   createRegistryWindow();
+});
+
+ipcMain.on('open-map-window', () => {
+  console.log('IPC reçu : open-map-window');
+  createMapWindow();
 });
 
 // Impression PDF de la fenêtre émettrice (ou fenêtre principale)
@@ -365,8 +421,8 @@ function buildCertificateHtml(c) {
       display: flex;
       flex-direction: column;
       line-height: 1.3;
-      font-size: 7px;          /* plus petit (au lieu de 8.5px) */
-      padding-top: 22px;       /* descend le bloc texte plus bas */
+      font-size: 7px;
+      padding-top: 22px;
       letter-spacing: 0.2px;
     }
     .cert-center-slot {
@@ -680,8 +736,11 @@ ipcMain.handle('db:save-citoyen', async (event, data) => {
   try {
     assertLicenseActive();
     const query = `
-      INSERT INTO citoyens (crnum, nom, sexe, matrimoniale, age, datenais, lieunais, pere, mere, cin, cincal, residence, date_enregistrement)
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, NOW())
+      INSERT INTO citoyens (
+        crnum, nom, sexe, matrimoniale, age, datenais, lieunais, pere, mere,
+        cin, cincal, residence, latitude, longitude, date_enregistrement
+      )
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, NOW())
       RETURNING id;
     `;
     const parsedAge = data.age !== undefined && data.age !== null && String(data.age).trim() !== ''
@@ -701,6 +760,8 @@ ipcMain.handle('db:save-citoyen', async (event, data) => {
       data.cin,
       data.cincal,
       data.residence,
+      parseCoordOrNull(data.latitude),
+      parseCoordOrNull(data.longitude),
     ];
 
     const result = await pool.query(query, values);
@@ -775,8 +836,8 @@ ipcMain.handle('db:update-citoyen', async (event, { id, data }) => {
       UPDATE citoyens
       SET crnum = $1, nom = $2, sexe = $3, matrimoniale = $4, age = $5,
           datenais = $6, lieunais = $7, pere = $8, mere = $9, cin = $10, cincal = $11,
-          residence = $12, date_modification = NOW()
-      WHERE id = $13
+          residence = $12, latitude = $13, longitude = $14, date_modification = NOW()
+      WHERE id = $15
       RETURNING id;
     `;
     const parsedAge = data.age !== undefined && data.age !== null && String(data.age).trim() !== ''
@@ -796,6 +857,8 @@ ipcMain.handle('db:update-citoyen', async (event, { id, data }) => {
       data.cin,
       data.cincal,
       data.residence,
+      parseCoordOrNull(data.latitude),
+      parseCoordOrNull(data.longitude),
       citizenId,
     ];
 
@@ -920,7 +983,8 @@ ipcMain.handle('db:export-csv', async () => {
     const headers = [
       'ID', 'CR N°', 'Nom et Prénom', 'Sexe', 'Matrimoniale', 'Âge',
       'Date Naissance', 'Lieu Naissance', 'Père', 'Mère', 'CIN',
-      'Délivré Le/A', 'Adresse Résidentielle', 'Date Enregistrement', 'Date Modification',
+      'Délivré Le/A', 'Adresse Résidentielle', 'Latitude', 'Longitude',
+      'Date Enregistrement', 'Date Modification',
     ];
 
     let csvContent = '\uFEFF';
@@ -943,6 +1007,8 @@ ipcMain.handle('db:export-csv', async () => {
         `"${(row.cin || '').replace(/"/g, '""')}"`,
         `"${(row.cincal || '').replace(/"/g, '""')}"`,
         `"${(row.residence || '').replace(/"/g, '""')}"`,
+        row.latitude ?? '',
+        row.longitude ?? '',
         `"${enregDate}"`,
         `"${modDate}"`,
       ];

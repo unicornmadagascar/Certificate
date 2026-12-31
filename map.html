@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Carte des Citoyens - Fokontany Ambohibao</title>
+    <link rel="stylesheet" href="node_modules/leaflet/dist/leaflet.css">
+    <style>
+        :root {
+            --glass-bg: rgba(255, 255, 255, 0.82);
+            --glass-border: rgba(255, 255, 255, 0.75);
+            --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.12);
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --success: #15803d;
+            --danger: #dc2626;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background:
+                radial-gradient(circle at 15% 15%, rgba(37, 99, 235, 0.14), transparent 42%),
+                radial-gradient(circle at 85% 20%, rgba(21, 128, 61, 0.14), transparent 42%),
+                linear-gradient(135deg, #e0e7ff 0%, #f3e8ff 50%, #e2e8f0 100%);
+            background-attachment: fixed;
+            margin: 0;
+            padding: 20px;
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .header-card {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(14px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 14px 22px;
+            box-shadow: var(--glass-shadow);
+            overflow: hidden;
+        }
+
+        .header-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #15803d, #2563eb, #16a34a);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .header-left img {
+            width: 48px;
+            height: 48px;
+            object-fit: contain;
+        }
+
+        .header-title {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--success);
+            text-transform: uppercase;
+        }
+
+        .header-sub {
+            margin: 2px 0 0;
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .header-badges {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid rgba(15, 23, 42, 0.12);
+        }
+
+        .badge--green {
+            color: var(--success);
+            border-color: rgba(21, 128, 61, 0.35);
+        }
+
+        .badge--blue {
+            color: var(--primary);
+            border-color: rgba(37, 99, 235, 0.35);
+        }
+
+        .toolbar {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 14px;
+            padding: 12px 16px;
+            box-shadow: var(--glass-shadow);
+        }
+
+        .toolbar input,
+        .toolbar select {
+            padding: 9px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 13px;
+            background: #ffffff;
+            color: var(--text-main);
+        }
+
+        .toolbar input {
+            flex: 1;
+            min-width: 220px;
+        }
+
+        .toolbar label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+        }
+
+        .toolbar button {
+            border: none;
+            border-radius: 8px;
+            padding: 9px 14px;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #ffffff;
+            background: var(--primary);
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+
+        .toolbar button:hover {
+            background: var(--primary-hover);
+        }
+
+        .toolbar button.secondary {
+            background: #334155;
+        }
+
+        .toolbar button.success {
+            background: var(--success);
+        }
+
+        .workspace {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 340px 1fr;
+            gap: 16px;
+            min-height: 540px;
+        }
+
+        .sidebar {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            box-shadow: var(--glass-shadow);
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            max-height: calc(100vh - 210px);
+        }
+
+        .sidebar h3 {
+            margin: 0 0 10px;
+            font-size: 14px;
+            font-weight: 800;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.35);
+        }
+
+        .citizen-list {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .citizen-item {
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.85);
+            border: 1px solid rgba(203, 213, 225, 0.75);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .citizen-item:hover,
+        .citizen-item.active {
+            border-color: var(--primary);
+            background: #eff6ff;
+        }
+
+        .citizen-name {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .citizen-meta {
+            font-size: 11.5px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .citizen-coords {
+            font-size: 11px;
+            font-weight: 700;
+            margin-top: 4px;
+            color: var(--success);
+        }
+
+        .citizen-coords.missing {
+            color: var(--danger);
+        }
+
+        .map-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            box-shadow: var(--glass-shadow);
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            min-height: 540px;
+        }
+
+        #citizens-map {
+            flex: 1;
+            width: 100%;
+            min-height: 500px;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .status-bar {
+            margin-top: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        @media (max-width: 960px) {
+            .workspace {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                max-height: 280px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="header-card">
+        <div class="header-left">
+            <img src="logo.png" alt="Blason Antehirokà">
+            <div>
+                <h1 class="header-title">Carte des Résidences — Fokontany Ambohibao</h1>
+                <p class="header-sub">Commune Antehiroka • Visualisation géolocalisée du registre PostgreSQL</p>
+            </div>
+        </div>
+        <div class="header-badges">
+            <span id="badge-total" class="badge badge--blue">Total : 0</span>
+            <span id="badge-mapped" class="badge badge--green">Géolocalisés : 0</span>
+        </div>
+    </header>
+
+    <section class="toolbar">
+        <input id="search-input" type="text" placeholder="Rechercher par nom, CIN ou CR N°...">
+        <select id="sexe-filter">
+            <option value="ALL">Tous sexes</option>
+            <option value="M">Masculin (M)</option>
+            <option value="F">Féminin (F)</option>
+        </select>
+        <label>
+            <input id="only-mapped" type="checkbox" checked>
+            Géolocalisés uniquement
+        </label>
+        <button id="btn-refresh" type="button" class="secondary">🔄 Actualiser</button>
+        <button id="btn-fit" type="button" class="success">📐 Ajuster la vue</button>
+        <button id="btn-center" type="button">📍 Ambohibao</button>
+    </section>
+
+    <main class="workspace">
+        <aside class="sidebar">
+            <h3>Dossiers enregistrés</h3>
+            <div id="citizen-list" class="citizen-list"></div>
+        </aside>
+
+        <section class="map-panel">
+            <div id="citizens-map"></div>
+            <div class="status-bar">
+                <span id="status-text">Chargement des données...</span>
+                <span>Source : OpenStreetMap / Leaflet</span>
+            </div>
+        </section>
+    </main>
+
+    <script src="node_modules/leaflet/dist/leaflet.js"></script>
+    <script>
+        const AMBOHIBAO_CENTER = [-18.85, 47.48];
+        const map = L.map('citizens-map').setView(AMBOHIBAO_CENTER, 14);
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; OpenStreetMap'
+        }).addTo(map);
+
+        const markersLayer = L.layerGroup().addTo(map);
+        const markerById = new Map();
+        let allCitizens = [];
+        let selectedId = null;
+
+        function escapeHtml(value) {
+            return String(value ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function hasValidCoords(c) {
+            const lat = Number(c.latitude);
+            const lng = Number(c.longitude);
+            return Number.isFinite(lat) && Number.isFinite(lng) && !(lat === 0 && lng === 0);
+        }
+
+        function renderMapAndList() {
+            const term = document.getElementById('search-input').value.trim().toLowerCase();
+            const sexe = document.getElementById('sexe-filter').value;
+            const onlyMapped = document.getElementById('only-mapped').checked;
+
+            const filtered = allCitizens.filter((c) => {
+                if (sexe !== 'ALL' && String(c.sexe || '').toUpperCase() !== sexe) return false;
+                if (onlyMapped && !hasValidCoords(c)) return false;
+                if (term) {
+                    const hay = `${c.nom || ''} ${c.cin || ''} ${c.crnum || ''} ${c.residence || ''}`.toLowerCase();
+                    if (!hay.includes(term)) return false;
+                }
+                return true;
+            });
+
+            const mappedCount = allCitizens.filter(hasValidCoords).length;
+            document.getElementById('badge-total').textContent = `Total : ${allCitizens.length}`;
+            document.getElementById('badge-mapped').textContent = `Géolocalisés : ${mappedCount}`;
+
+            markersLayer.clearLayers();
+            markerById.clear();
+
+            const bounds = [];
+            filtered.forEach((c) => {
+                if (!hasValidCoords(c)) return;
+                const lat = Number(c.latitude);
+                const lng = Number(c.longitude);
+                const marker = L.marker([lat, lng]).addTo(markersLayer);
+                marker.bindPopup(`
+                    <strong>${escapeHtml(c.nom || 'Sans nom')}</strong><br>
+                    CR N° : ${escapeHtml(c.crnum || '-')} • CIN : ${escapeHtml(c.cin || '-')}<br>
+                    Adresse : ${escapeHtml(c.residence || '-')}<br>
+                    <small>GPS : ${lat.toFixed(6)}, ${lng.toFixed(6)}</small>
+                `);
+                marker.on('click', () => selectCitizen(c.id, false));
+                markerById.set(c.id, marker);
+                bounds.push([lat, lng]);
+            });
+
+            const listEl = document.getElementById('citizen-list');
+            if (filtered.length === 0) {
+                listEl.innerHTML = '<div class="citizen-meta">Aucun citoyen ne correspond aux filtres.</div>';
+            } else {
+                listEl.innerHTML = filtered.map((c) => {
+                    const mapped = hasValidCoords(c);
+                    const coordLabel = mapped
+                        ? `GPS : ${Number(c.latitude).toFixed(5)}, ${Number(c.longitude).toFixed(5)}`
+                        : 'Coordonnées GPS non renseignées';
+                    return `
+                        <div class="citizen-item ${c.id === selectedId ? 'active' : ''}" data-id="${c.id}">
+                            <div class="citizen-name">${escapeHtml(c.nom || 'Sans nom')}</div>
+                            <div class="citizen-meta">CR N° ${escapeHtml(c.crnum || '-')} • ${escapeHtml(c.residence || 'Adresse non saisie')}</div>
+                            <div class="citizen-coords ${mapped ? '' : 'missing'}">${coordLabel}</div>
+                        </div>
+                    `;
+                }).join('');
+
+                listEl.querySelectorAll('.citizen-item').forEach((el) => {
+                    el.addEventListener('click', () => {
+                        const id = Number(el.dataset.id);
+                        selectCitizen(id, true);
+                    });
+                });
+            }
+
+            document.getElementById('status-text').textContent =
+                `${filtered.length} dossier(s) affiché(s) • ${bounds.length} marqueur(s) sur la carte`;
+
+            if (bounds.length > 0 && !selectedId) {
+                map.fitBounds(bounds, { padding: [36, 36], maxZoom: 16 });
+            }
+        }
+
+        function selectCitizen(id, zoomToMarker) {
+            selectedId = id;
+            document.querySelectorAll('.citizen-item').forEach((el) => {
+                el.classList.toggle('active', Number(el.dataset.id) === id);
+            });
+
+            const marker = markerById.get(id);
+            if (marker) {
+                if (zoomToMarker) {
+                    map.setView(marker.getLatLng(), 17, { animate: true });
+                }
+                marker.openPopup();
+            }
+        }
+
+        async function loadCitizens() {
+            document.getElementById('status-text').textContent = 'Chargement depuis PostgreSQL...';
+            try {
+                const res = await window.electronAPI?.getCitoyens?.({});
+                if (res?.success && Array.isArray(res.data)) {
+                    allCitizens = res.data;
+                    renderMapAndList();
+                } else {
+                    document.getElementById('status-text').textContent =
+                        `Erreur chargement : ${res?.error || 'réponse invalide'}`;
+                }
+            } catch (err) {
+                document.getElementById('status-text').textContent = `Erreur IPC : ${err.message}`;
+            }
+        }
+
+        document.getElementById('search-input').addEventListener('input', renderMapAndList);
+        document.getElementById('sexe-filter').addEventListener('change', renderMapAndList);
+        document.getElementById('only-mapped').addEventListener('change', renderMapAndList);
+        document.getElementById('btn-refresh').addEventListener('click', loadCitizens);
+
+        document.getElementById('btn-center').addEventListener('click', () => {
+            selectedId = null;
+            map.setView(AMBOHIBAO_CENTER, 14);
+        });
+
+        document.getElementById('btn-fit').addEventListener('click', () => {
+            const coords = [];
+            markerById.forEach((m) => coords.push(m.getLatLng()));
+            if (coords.length > 0) {
+                map.fitBounds(L.latLngBounds(coords), { padding: [36, 36], maxZoom: 16 });
+            }
+        });
+
+        window.electronAPI?.onRefresh?.(() => {
+            loadCitizens();
+        });
+
+        loadCitizens();
+    </script>
+</body>
+
+</html>

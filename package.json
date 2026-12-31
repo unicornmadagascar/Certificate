@@ -2,9 +2,13 @@
   "name": "certificat-residence-antehiroka",
   "version": "1.0.0",
   "description": "Application de gestion des certificats de résidence et registre des citoyens - Fokontany Antehiroka",
-  "keywords": ["Certificate"],
+  "keywords": [
+    "Certificate"
+  ],
   "homepage": "https://github.com/unicornmadagascar/Certificate#readme",
-  "bugs": { "url": "https://github.com/unicornmadagascar/Certificate/issues" },
+  "bugs": {
+    "url": "https://github.com/unicornmadagascar/Certificate/issues"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/unicornmadagascar/Certificate.git"
@@ -20,6 +24,7 @@
   },
   "dependencies": {
     "dotenv": "^16.4.5",
+    "leaflet": "^1.9.4",
     "pg": "^8.11.3"
   },
   "devDependencies": {
@@ -29,7 +34,9 @@
   "build": {
     "appId": "com.fokontany.antehiroka.certificat",
     "productName": "Registre Certificat Residence Antehiroka",
-    "directories": { "output": "dist" },
+    "directories": {
+      "output": "dist"
+    },
     "files": [
       "main.js",
       "preload.js",
@@ -43,6 +50,8 @@
       "qrAmbohibao.png",
       "public_ed25519.pem",
       "node_modules/**/*",
+      "map.html",
+      "node_modules/leaflet/**",
       "!generate-license.js",
       "!**/generate-license.js",
       "!**/*.private.pem",
@@ -50,7 +59,14 @@
       "!.env*"
     ],
     "win": {
-      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
       "icon": "logo.png"
     },
     "nsis": {

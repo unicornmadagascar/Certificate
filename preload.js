@@ -12,6 +12,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   exportCSV: () => ipcRenderer.invoke('db:export-csv'),
   openStats: () => ipcRenderer.send('open-stats-window'),
   openRegistry: () => ipcRenderer.send('open-registry-window'),
+  openMap: () => ipcRenderer.send('open-map-window'),
   onRefresh: (callback) => {
     ipcRenderer.removeAllListeners('refresh-data');
     ipcRenderer.on('refresh-data', (event, ...args) => callback(...args));
